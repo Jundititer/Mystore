@@ -1,0 +1,181 @@
+@model MyStore.Models.OrderWithStatus
+
+@{
+    ViewBag.Title = "Order Details";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2>Order Details</h2>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Order Information</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <dl class="dl-horizontal">
+                            <dt>Order ID:</dt>
+                            <dd>@Model.Order.OrderID</dd>
+
+                            <dt>Order Date:</dt>
+                            <dd>@Model.Order.OrderDate.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                            <dt>Total Amount:</dt>
+                            <dd><strong>@Model.Order.TotalAmount.ToString("N0") VND</strong></dd>
+
+                            <dt>Payment Status:</dt>
+                            <dd>
+                                @if (!string.IsNullOrEmpty(Model.Order.PaymentStatus))
+                                {
+                                    <span class="label label-info">@Model.Order.PaymentStatus</span>
+                                }
+                                else
+                                {
+                                    <span class="label label-default">N/A</span>
+                                }
+                            </dd>
+
+                            <dt>Order Status:</dt>
+                            <dd>
+                                @{
+                                    string statusClass = "label-default";
+                                    switch (Model.OrderStatus)
+                                    {
+                                        case "Pending":
+                                            statusClass = "label-warning";
+                                            break;
+                                        case "Processing":
+                                            statusClass = "label-info";
+                                            break;
+                                        case "Shipping":
+                                            statusClass = "label-primary";
+                                            break;
+                                        case "Delivered":
+                                            statusClass = "label-success";
+                                            break;
+                                        case "Cancelled":
+                                            statusClass = "label-danger";
+                                            break;
+                                    }
+                                }
+                                <span class="label @statusClass">@Model.OrderStatus</span>
+                            </dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <dl class="dl-horizontal">
+                            <dt>Customer:</dt>
+                            <dd>
+                                @if (Model.Order.Customer != null)
+                                {
+                                    <div><strong>@Model.Order.Customer.CustomerName</strong></div>
+                                    <div>Username: @Model.Order.Customer.Username</div>
+                                    if (!string.IsNullOrEmpty(Model.Order.Customer.CustomerPhone))
+                                    {
+                                        <div>Phone: @Model.Order.Customer.CustomerPhone</div>
+                                    }
+                                    if (!string.IsNullOrEmpty(Model.Order.Customer.CustomerEmail))
+                                    {
+                                        <div>Email: @Model.Order.Customer.CustomerEmail</div>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted">N/A</span>
+                                }
+                            </dd>
+
+                            <dt>Delivery Address:</dt>
+                            <dd>
+                                <div style="white-space: pre-line;">@Model.Order.AddressDelivery</div>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h3 class="panel-title">Order Items</h3>
+            </div>
+            <div class="panel-body">
+                @if (Model.Order.OrderDetail != null && Model.Order.OrderDetail.Any())
+                {
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>Product Image</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Unit Price</th>
+                                <th>Quantity</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var orderDetail in Model.Order.OrderDetail)
+                            {
+                                <tr>
+                                    <td>
+                                        <img src="@Url.Content(orderDetail.Product.ProductImage ?? "~/Content/Images/Products/default.png")" 
+                                             alt="@orderDetail.Product.ProductName" 
+                                             style="max-width: 80px; max-height: 80px;" />
+                                    </td>
+                                    <td>@orderDetail.Product.ProductName</td>
+                                    <td>
+                                        @if (orderDetail.Product.Category != null)
+                                        {
+                                            @orderDetail.Product.Category.CategoryName
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">N/A</span>
+                                        }
+                                    </td>
+                                    <td>@orderDetail.UnitPrice.ToString("N0") VND</td>
+                                    <td>@orderDetail.Quantity</td>
+                                    <td><strong>@((orderDetail.Quantity * orderDetail.UnitPrice).ToString("N0")) VND</strong></td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="5" class="text-right"><strong>Total Amount:</strong></td>
+                                <td><strong>@Model.Order.TotalAmount.ToString("N0") VND</strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                }
+                else
+                {
+                    <div class="alert alert-warning">No items found in this order.</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <p>
+            @Html.ActionLink("Back to Orders List", "Index", null, new { @class = "btn btn-default" })
+        </p>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            // Update order status functionality can be added here if needed
+        });
+    </script>
+}
+

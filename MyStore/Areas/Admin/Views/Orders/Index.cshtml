@@ -1,0 +1,178 @@
+@model MyStore.Models.AdminOrderViewModel
+
+@{
+    ViewBag.Title = "Orders Management";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2>Orders Management</h2>
+
+@* Search and Filter Form *@
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <h4>Search and Filter</h4>
+    </div>
+    <div class="panel-body">
+        @using (Html.BeginForm("Index", "Orders", FormMethod.Get, new { @class = "form-inline" }))
+        {
+            <div class="form-group" style="width: 40%;">
+                @Html.TextBoxFor(model => model.SearchTerm, new { @class = "form-control", @placeholder = "Search by Order ID, Customer Name, or Product Name", @style = "width: 100%;" })
+            </div>
+            <div class="form-group" style="margin-left: 10px; width: 25%;">
+                @Html.DropDownListFor(model => model.StatusFilter, Model.StatusOptions, new { @class = "form-control" })
+            </div>
+            <div class="form-group" style="margin-left: 10px;">
+                <input type="submit" value="Search" class="btn btn-primary" />
+                @Html.ActionLink("Reset", "Index", null, new { @class = "btn btn-default" })
+            </div>
+            @Html.HiddenFor(model => model.Page)
+        }
+    </div>
+</div>
+
+@* Results Count *@
+@if (Model != null)
+{
+    if (Model.TotalCount > 0)
+    {
+        <div class="alert alert-info">
+            Found <strong>@Model.TotalCount</strong> order(s). Showing page <strong>@Model.Page</strong> of <strong>@Model.TotalPages</strong>.
+        </div>
+    }
+}
+
+@* Orders List *@
+@if (Model != null && Model.Orders != null && Model.Orders.Any())
+{
+    <table class="table table-bordered table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Order Date</th>
+                <th>Total Amount</th>
+                <th>Payment Status</th>
+                <th>Order Status</th>
+                <th>Delivery Address</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Orders)
+            {
+                <tr>
+                    <td>@item.Order.OrderID</td>
+                    <td>
+                        @if (item.Order.Customer != null)
+                        {
+                            <div>@item.Order.Customer.CustomerName</div>
+                            <small class="text-muted">@item.Order.Customer.Username</small>
+                        }
+                        else
+                        {
+                            <span class="text-muted">N/A</span>
+                        }
+                    </td>
+                    <td>@item.Order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@item.Order.TotalAmount.ToString("N0") VND</td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(item.Order.PaymentStatus))
+                        {
+                            <span class="label label-info">@item.Order.PaymentStatus</span>
+                        }
+                        else
+                        {
+                            <span class="label label-default">N/A</span>
+                        }
+                    </td>
+                    <td>
+                        @{
+                            string statusClass = "label-default";
+                            switch (item.OrderStatus)
+                            {
+                                case "Pending":
+                                    statusClass = "label-warning";
+                                    break;
+                                case "Processing":
+                                    statusClass = "label-info";
+                                    break;
+                                case "Shipping":
+                                    statusClass = "label-primary";
+                                    break;
+                                case "Delivered":
+                                    statusClass = "label-success";
+                                    break;
+                                case "Cancelled":
+                                    statusClass = "label-danger";
+                                    break;
+                            }
+                        }
+                        <span class="label @statusClass">@item.OrderStatus</span>
+                    </td>
+                    <td>
+                        <div style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="@item.Order.AddressDelivery">
+                            @item.Order.AddressDelivery
+                        </div>
+                    </td>
+                    <td>
+                        @Html.ActionLink("Details", "Details", new { id = item.Order.OrderID }, new { @class = "btn btn-info btn-sm" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@* Pagination - Outside the main if block *@
+@if (Model != null && Model.Orders != null && Model.Orders.Any() && Model.TotalPages > 1)
+{
+    <div class="text-center">
+        <ul class="pagination">
+            @* Previous button *@
+            <li class="@(Model.Page == 1 ? "disabled" : "")">
+                @if (Model.Page > 1)
+                {
+                    <a href="@Url.Action("Index", new { searchTerm = Model.SearchTerm, statusFilter = Model.StatusFilter, page = Model.Page - 1 })">«</a>
+                }
+                else
+                {
+                    <span>«</span>
+                }
+            </li>
+
+            @* Page numbers *@
+            @{
+                int startPage = Math.Max(1, Model.Page - 2);
+                int endPage = Math.Min(Model.TotalPages, Model.Page + 2);
+            }
+            
+            @for (int i = startPage; i <= endPage; i++)
+            {
+                int pageNum = i;
+                <li class="@(pageNum == Model.Page ? "active" : "")">
+                    <a href="@Url.Action("Index", new { searchTerm = Model.SearchTerm, statusFilter = Model.StatusFilter, page = pageNum })">@pageNum</a>
+                </li>
+            }
+
+            @* Next button *@
+            <li class="@(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                @if (Model.Page < Model.TotalPages)
+                {
+                    <a href="@Url.Action("Index", new { searchTerm = Model.SearchTerm, statusFilter = Model.StatusFilter, page = Model.Page + 1 })">»</a>
+                }
+                else
+                {
+                    <span>»</span>
+                }
+            </li>
+        </ul>
+    </div>
+}
+
+@* No orders message *@
+@if (Model == null || Model.Orders == null || !Model.Orders.Any())
+{
+    <div class="alert alert-warning">
+        <strong>No orders found.</strong> Please try different search criteria.
+    </div>
+}

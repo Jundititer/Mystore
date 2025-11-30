@@ -1,0 +1,64 @@
+﻿/* ============================================
+   SITE.CSS - Overrides và Custom Styles
+   ============================================ */
+
+body {
+    padding-top: 0;
+    padding-bottom: 20px;
+    font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", Segoe UI Symbol, "Noto Color Emoji";
+    color: #374151;
+    line-height: 1.5;
+}
+
+/* Set padding to keep content from hitting the edges */
+.body-content {
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+/* Override the default bootstrap behavior where horizontal description lists 
+   will truncate terms that are too long to fit in the left column 
+*/
+.dl-horizontal dt {
+    white-space: normal;
+}
+
+/* Set width on the form input elements since they're 100% wide by default */
+input,
+select,
+textarea {
+    max-width: 100%;
+}
+
+/* Override Bootstrap navbar */
+.navbar {
+    margin-bottom: 0;
+}
+
+/* Custom scrollbar */
+.scroll-hidden::-webkit-scrollbar {
+    display: none;
+}
+
+.scroll-hidden {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Aspect Ratio Utilities */
+.aspect-square {
+    aspect-ratio: 1 / 1;
+}
+
+.aspect-3-4 {
+    aspect-ratio: 3 / 4;
+}
+
+/* Object Fit */
+.object-contain {
+    object-fit: contain;
+}
+
+.object-cover {
+    object-fit: cover;
+}

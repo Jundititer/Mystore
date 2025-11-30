@@ -1,0 +1,95 @@
+﻿@model MyStore.Models.Order
+
+@{
+    ViewBag.Title = "Đặt hàng thành công";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .success-container {
+        max-width: 1400px;
+        margin: 50px auto;
+        padding: 30px 20px;
+        text-align: center;
+    }
+
+    .success-icon {
+        font-size: 80px;
+        color: #28a745;
+        margin-bottom: 20px;
+    }
+
+    .order-details {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 30px;
+        text-align: left;
+    }
+
+    .order-detail-item {
+        padding: 10px 0;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .order-detail-item:last-child {
+        border-bottom: none;
+    }
+
+    .order-detail-label {
+        font-weight: 600;
+        color: #666;
+    }
+
+    .order-detail-value {
+        color: #333;
+    }
+</style>
+
+<div class="success-container">
+    <div class="success-icon">
+        <i class="glyphicon glyphicon-ok-circle"></i>
+    </div>
+
+    <h2 style="color: #28a745; margin-bottom: 10px;">Đặt hàng thành công!</h2>
+    <p style="font-size: 18px; color: #666; margin-bottom: 30px;">
+        Cảm ơn bạn đã đặt hàng. Đơn hàng của bạn đã được tiếp nhận và đang được xử lý.
+    </p>
+
+    <div class="order-details">
+        <h3 style="margin-bottom: 20px; color: #333;">Chi tiết đơn hàng</h3>
+
+        <div class="order-detail-item">
+            <span class="order-detail-label">Mã đơn hàng:</span>
+            <span class="order-detail-value">#@Model.OrderID</span>
+        </div>
+
+        <div class="order-detail-item">
+            <span class="order-detail-label">Ngày đặt hàng:</span>
+            <span class="order-detail-value">@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</span>
+        </div>
+
+        <div class="order-detail-item">
+            <span class="order-detail-label">Địa chỉ giao hàng:</span>
+            <span class="order-detail-value">@Model.AddressDelivery</span>
+        </div>
+
+        <div class="order-detail-item">
+            <span class="order-detail-label">Phương thức thanh toán:</span>
+            <span class="order-detail-value">@Model.PaymentStatus</span>
+        </div>
+
+        <div class="order-detail-item">
+            <span class="order-detail-label">Tổng tiền:</span>
+            <span class="order-detail-value" style="font-size: 20px; font-weight: 600; color: #007bff;">
+                @Model.TotalAmount.ToString("N0") VND
+            </span>
+        </div>
+    </div>
+
+    <div style="margin-top: 30px;">
+        @Html.ActionLink("Tiếp tục mua sắm", "Index", "Home", null, new { @class = "btn btn-primary btn-lg" })
+        @Html.ActionLink("Xem đơn hàng", "MyOrder", "Orders", null, new { @class = "btn btn-default btn-lg" })
+    </div>
+</div>
+

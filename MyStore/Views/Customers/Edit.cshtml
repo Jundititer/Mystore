@@ -1,0 +1,294 @@
+﻿@model MyStore.Models.Customer
+
+@{
+    ViewBag.Title = "Chỉnh sửa hồ sơ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .profile-container {
+        max-width: 1400px;
+        margin: 30px auto;
+        padding: 0 20px;
+    }
+
+    .section-header {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #333;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e0e0e0;
+    }
+
+    .profile-avatar-container {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 30px;
+    }
+
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: #e0e0e0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        color: #666;
+        border: 3px solid #fff;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .avatar-edit-icon {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #007bff;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border: 3px solid white;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        font-size: 14px;
+    }
+
+    .avatar-edit-icon:hover {
+        background: #0056b3;
+    }
+
+    .form-group-profile {
+        margin-bottom: 25px;
+    }
+
+    .form-label-profile {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 8px;
+        color: #555;
+        font-size: 14px;
+    }
+
+    .form-control-profile {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+        transition: border-color 0.3s;
+    }
+
+    .form-control-profile:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 2px rgba(0,123,255,0.25);
+    }
+
+    .info-item-right {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .info-item-right:last-child {
+        border-bottom: none;
+    }
+
+    .info-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .info-icon {
+        font-size: 18px;
+        color: #666;
+    }
+
+    .info-text {
+        font-size: 14px;
+        color: #333;
+    }
+
+    .info-value-right {
+        font-size: 14px;
+        color: #666;
+    }
+
+    .btn-update {
+        padding: 6px 16px;
+        font-size: 13px;
+        border-radius: 4px;
+        background: #007bff;
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: background 0.3s;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-update:hover {
+        background: #0056b3;
+        color: white;
+        text-decoration: none;
+    }
+
+    .btn-save {
+        width: 100%;
+        padding: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        background: #007bff;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background 0.3s;
+        margin-top: 10px;
+    }
+
+    .btn-save:hover {
+        background: #0056b3;
+    }
+
+    .right-section {
+        margin-bottom: 30px;
+    }
+
+    .text-danger {
+        color: #dc3545;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .alert-danger {
+        padding: 15px;
+        margin-bottom: 20px;
+        border: 1px solid #f5c6cb;
+        border-radius: 4px;
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+</style>
+
+<div class="profile-container">
+    <div class="row">
+        <!-- Left Column: Personal Information -->
+        <div class="col-md-7">
+            <h3 class="section-header">Personal Information</h3>
+
+            @using (Html.BeginForm())
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(model => model.CustomerID)
+                @Html.HiddenFor(model => model.Username)
+
+                @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                <div class="profile-avatar-container">
+                    <div class="profile-avatar">
+                        <i class="glyphicon glyphicon-user"></i>
+                    </div>
+                    <div class="avatar-edit-icon" title="Change avatar">
+                        <i class="glyphicon glyphicon-pencil"></i>
+                    </div>
+                </div>
+
+                <div class="form-group-profile">
+                    <label class="form-label-profile">Full Name</label>
+                    @Html.EditorFor(model => model.CustomerName, new { htmlAttributes = new { @class = "form-control-profile", placeholder = "Enter full name" } })
+                    @Html.ValidationMessageFor(model => model.CustomerName, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group-profile">
+                    <label class="form-label-profile">Username</label>
+                    <div class="form-control-profile" style="background: #f5f5f5; cursor: not-allowed;">
+                        @Model.Username
+                    </div>
+                    <small style="color: #999; font-size: 12px;">Username cannot be changed</small>
+                </div>
+
+                <div class="form-group-profile">
+                    <label class="form-label-profile">Address</label>
+                    @Html.TextAreaFor(model => model.CustomerAddress, new { @class = "form-control-profile", rows = "3", placeholder = "Enter address" })
+                    @Html.ValidationMessageFor(model => model.CustomerAddress, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group-profile">
+                    <label class="form-label-profile">Phone Number</label>
+                    @Html.EditorFor(model => model.CustomerPhone, new { htmlAttributes = new { @class = "form-control-profile", placeholder = "Enter phone number" } })
+                    @Html.ValidationMessageFor(model => model.CustomerPhone, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group-profile">
+                    <label class="form-label-profile">Email Address</label>
+                    @Html.EditorFor(model => model.CustomerEmail, new { htmlAttributes = new { @class = "form-control-profile", placeholder = "Enter email address", type = "email" } })
+                    @Html.ValidationMessageFor(model => model.CustomerEmail, "", new { @class = "text-danger" })
+                </div>
+
+                <button type="submit" class="btn-save">Save Changes</button>
+            }
+        </div>
+
+        <!-- Right Column: Phone Number and Email, Security -->
+        <div class="col-md-5">
+            <!-- Phone Number and Email -->
+            <!-- <div class="right-section">
+                <h3 class="section-header">Phone Number and Email</h3>
+
+                <div class="info-item-right">
+                    <div class="info-left">
+                        <i class="glyphicon glyphicon-phone info-icon"></i>
+                        <div>
+                            <div class="info-text">Phone Number</div>
+                            <div class="info-value-right">
+                                @(string.IsNullOrEmpty(Model.CustomerPhone) ? "No phone number" : Model.CustomerPhone)
+                            </div>
+                        </div>
+                    </div>
+                    <a href="#" class="btn-update" onclick="document.querySelector('[name=\"CustomerPhone\"]').focus(); return false;">Update</a>
+                </div>
+
+                <div class="info-item-right">
+                    <div class="info-left">
+                        <i class="glyphicon glyphicon-envelope info-icon"></i>
+                        <div>
+                            <div class="info-text">Email Address</div>
+                            <div class="info-value-right">
+                                @(string.IsNullOrEmpty(Model.CustomerEmail) ? "No email" : Model.CustomerEmail)
+                            </div>
+                        </div>
+                    </div>
+                    <a href="#" class="btn-update" onclick="document.querySelector('[name=\"CustomerEmail\"]').focus(); return false;">Update</a>
+                </div>
+            </div> -->
+
+            <!-- Security -->
+            <div class="right-section">
+                <h3 class="section-header">Security</h3>
+
+                <div class="info-item-right">
+                    <div class="info-left">
+                        <i class="glyphicon glyphicon-lock info-icon"></i>
+                        <div class="info-text">Change Password</div>
+                    </div>
+                    @Html.ActionLink("Update", "ChangePassword", "Account", null, new { @class = "btn-update" })
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}
+

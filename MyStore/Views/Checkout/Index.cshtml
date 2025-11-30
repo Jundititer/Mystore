@@ -1,0 +1,587 @@
+﻿@model MyStore.Models.CheckoutViewModel
+
+@{
+    ViewBag.Title = "Thanh toán";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .checkout-container {
+        max-width: 1400px;
+        margin: 30px auto;
+        padding: 0 20px;
+    }
+
+    .checkout-section {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #333;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #007bff;
+    }
+
+    .delivery-option, .payment-option {
+        padding: 15px;
+        margin-bottom: 10px;
+        border: 2px solid #e0e0e0;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .delivery-option:hover, .payment-option:hover {
+        border-color: #007bff;
+        background-color: #f8f9fa;
+    }
+
+    .delivery-option input[type="radio"]:checked + label,
+    .payment-option input[type="radio"]:checked + label {
+        color: #007bff;
+        font-weight: 600;
+    }
+
+    .delivery-option input[type="radio"],
+    .payment-option input[type="radio"] {
+        margin-right: 10px;
+    }
+
+    .address-textarea {
+        width: 100%;
+        min-height: 100px;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        resize: vertical;
+    }
+
+    .order-summary {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+    }
+
+    .order-item {
+        padding: 15px 0;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .order-item:last-child {
+        border-bottom: none;
+    }
+
+    .order-item-image {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 4px;
+    }
+
+    .price-summary {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 2px solid #007bff;
+    }
+
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-size: 14px;
+    }
+
+    .price-row.total {
+        font-size: 18px;
+        font-weight: 600;
+        color: #007bff;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid #e0e0e0;
+    }
+
+    .btn-place-order {
+        width: 100%;
+        padding: 15px;
+        font-size: 18px;
+        font-weight: 600;
+        background: #28a745;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background 0.3s;
+        margin-top: 20px;
+    }
+
+    .btn-place-order:hover {
+        background: #218838;
+    }
+
+    .btn-place-order:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+    }
+
+    .text-danger {
+        color: #dc3545;
+        font-size: 12px;
+    }
+
+    .delivery-address-section {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .delivery-address-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .delivery-address-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+        margin: 0;
+    }
+
+    .btn-change-address {
+        color: #007bff;
+        text-decoration: none;
+        font-size: 14px;
+        cursor: pointer;
+        background: none;
+        border: none;
+        padding: 0;
+    }
+
+    .btn-change-address:hover {
+        text-decoration: underline;
+        color: #0056b3;
+    }
+
+    .delivery-recipient-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .recipient-name {
+        font-weight: 600;
+        color: #333;
+        font-size: 15px;
+    }
+
+    .recipient-phone {
+        font-weight: 600;
+        color: #333;
+        font-size: 15px;
+        padding-left: 10px;
+        border-left: 1px solid #ddd;
+    }
+
+    .address-badge {
+        display: inline-block;
+        padding: 4px 8px;
+        background: #d4edda;
+        color: #155724;
+        border-radius: 4px;
+        font-size: 12px;
+        margin-right: 8px;
+        margin-bottom: 8px;
+    }
+
+    .delivery-address-text {
+        color: #333;
+        font-size: 14px;
+        line-height: 1.6;
+        margin-top: 5px;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0,0,0,0.5);
+    }
+
+    .modal-content {
+        background-color: #fefefe;
+        margin: 10% auto;
+        padding: 20px;
+        border: 1px solid #888;
+        border-radius: 8px;
+        width: 90%;
+        max-width: 500px;
+        position: relative;
+    }
+
+    .close {
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        line-height: 20px;
+    }
+
+    .close:hover,
+    .close:focus {
+        color: black;
+        text-decoration: none;
+    }
+</style>
+
+<div class="checkout-container">
+    <h2 style="margin-bottom: 30px;">Thanh toán</h2>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @using (Html.BeginForm("Index", "Checkout", FormMethod.Post, new { @class = "form-horizontal" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+        <div class="row">
+            <!-- Left Column: Delivery Method, Payment Method, Delivery Address -->
+            <div class="col-md-8">
+                <!-- Delivery Method Section -->
+                <div class="checkout-section">
+                    <h3 class="section-title">Phương thức giao hàng</h3>
+
+                    <div class="delivery-option">
+                        <input type="radio" id="deliveryStandard" name="DeliveryMethod" value="Standard" @(Model.DeliveryMethod == "Standard" ? "checked" : "") />
+                        <label for="deliveryStandard">
+                            <strong>Giao hàng tiêu chuẩn</strong>
+                            <br />
+                            <small>30.000₫ - 3-5 ngày làm việc</small>
+                        </label>
+                    </div>
+
+                    <div class="delivery-option">
+                        <input type="radio" id="deliveryExpress" name="DeliveryMethod" value="Express" @(Model.DeliveryMethod == "Express" ? "checked" : "") />
+                        <label for="deliveryExpress">
+                            <strong>Giao hàng nhanh</strong>
+                            <br />
+                            <small>50.000₫ - 1-2 ngày làm việc</small>
+                        </label>
+                    </div>
+
+                    <div class="delivery-option">
+                        <input type="radio" id="deliveryEconomy" name="DeliveryMethod" value="Economy" @(Model.DeliveryMethod == "Economy" ? "checked" : "") />
+                        <label for="deliveryEconomy">
+                            <strong>Giao hàng tiết kiệm</strong>
+                            <br />
+                            <small>20.000₫ - 5-7 ngày làm việc</small>
+                        </label>
+                    </div>
+
+                    @Html.ValidationMessageFor(model => model.DeliveryMethod, "", new { @class = "text-danger" })
+                </div>
+
+                <!-- Payment Method Section -->
+                <div class="checkout-section">
+                    <h3 class="section-title">Phương thức thanh toán</h3>
+
+                    <div class="payment-option">
+                        <input type="radio" id="paymentCash" name="PaymentMethod" value="Cash" @(Model.PaymentMethod == "Cash" ? "checked" : "") />
+                        <label for="paymentCash">
+                            <strong>Thanh toán khi nhận hàng (COD)</strong>
+                            <br />
+                            <small>Thanh toán khi nhận được đơn hàng</small>
+                        </label>
+                    </div>
+
+                    <div class="payment-option">
+                        <input type="radio" id="paymentCredit" name="PaymentMethod" value="Credit Card" @(Model.PaymentMethod == "Credit Card" ? "checked" : "") />
+                        <label for="paymentCredit">
+                            <strong>Thẻ tín dụng</strong>
+                            <br />
+                            <small>Thanh toán bằng thẻ tín dụng</small>
+                        </label>
+                    </div>
+
+                    <div class="payment-option">
+                        <input type="radio" id="paymentBank" name="PaymentMethod" value="Bank Transfer" @(Model.PaymentMethod == "Bank Transfer" ? "checked" : "") />
+                        <label for="paymentBank">
+                            <strong>Chuyển khoản ngân hàng</strong>
+                            <br />
+                            <small>Chuyển tiền vào tài khoản ngân hàng</small>
+                        </label>
+                    </div>
+
+                    @Html.ValidationMessageFor(model => model.PaymentMethod, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <!-- Right Column: Delivery Address and Order Summary -->
+            <div class="col-md-4">
+                <!-- Delivery Address Section -->
+                <div class="delivery-address-section">
+                    <div class="delivery-address-header">
+                        <h3 class="delivery-address-title">Giao hàng đến</h3>
+                        <button type="button" class="btn-change-address" id="btnChangeAddress">Thay đổi</button>
+                    </div>
+
+                    <div class="delivery-recipient-info">
+                        <span class="recipient-name" id="recipientNameDisplay">@(Model != null && !string.IsNullOrEmpty(Model.RecipientName) ? Model.RecipientName : (Model != null ? Model.CustomerName : "Khách hàng"))</span>
+                        <span class="recipient-phone" id="recipientPhoneDisplay">@(Model != null && !string.IsNullOrEmpty(Model.RecipientPhone) ? Model.RecipientPhone : (Model != null ? Model.CustomerPhone : ""))</span>
+                    </div>
+
+                    <div>
+                        <span class="address-badge">Nhà</span>
+                    </div>
+
+                    <div class="delivery-address-text" id="addressDisplay">
+                        @if (string.IsNullOrEmpty(Model.DeliveryAddress))
+                        {
+                            <span style="color: #999; font-style: italic;">Chưa có địa chỉ. Vui lòng nhập địa chỉ giao hàng.</span>
+                        }
+                        else
+                        {
+                            @Html.Raw(Model.DeliveryAddress.Replace("\n", "<br>"))
+                        }
+                    </div>
+
+                    @Html.HiddenFor(model => model.DeliveryAddress, new { id = "DeliveryAddress" })
+                    @Html.HiddenFor(model => model.RecipientName, new { id = "RecipientName" })
+                    @Html.HiddenFor(model => model.RecipientPhone, new { id = "RecipientPhone" })
+                    @Html.ValidationMessageFor(model => model.DeliveryAddress, "", new { @class = "text-danger" })
+                    @Html.ValidationMessageFor(model => model.RecipientName, "", new { @class = "text-danger" })
+                </div>
+
+                <!-- Order Summary -->
+                <div class="checkout-section order-summary">
+                    <h3 class="section-title">Tóm tắt đơn hàng</h3>
+
+                    @if (Model.CartItems != null && Model.CartItems.Any())
+                    {
+                        foreach (var item in Model.CartItems)
+                        {
+                            <div class="order-item">
+                                <div class="row">
+                                    <div class="col-xs-4">
+                                        <img src="@Url.Content(item.ProductImage ?? "~/Content/Images/Products/default.png")" alt="@item.ProductName" class="order-item-image" />
+                                    </div>
+                                    <div class="col-xs-8">
+                                        <div style="font-weight: 600; margin-bottom: 5px;">@item.ProductName</div>
+                                        <div style="font-size: 12px; color: #666;">
+                                            @item.Quantity x @item.ProductPrice.ToString("N0") VND
+                                        </div>
+                                        <div style="font-weight: 600; color: #007bff; margin-top: 5px;">
+                                            @item.SubTotal.ToString("N0") VND
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="price-summary">
+                            <div class="price-row">
+                                <span>Tạm tính:</span>
+                                <span>@Model.SubTotal.ToString("N0") VND</span>
+                            </div>
+                            <div class="price-row">
+                                <span>Phí vận chuyển:</span>
+                                <span id="deliveryFee">@Model.DeliveryFee.ToString("N0") VND</span>
+                            </div>
+                            <div class="price-row total">
+                                <span>Tổng tiền:</span>
+                                <span id="totalAmount">@Model.TotalAmount.ToString("N0") VND</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-place-order">
+                            <i class="glyphicon glyphicon-ok"></i> Đặt hàng
+                        </button>
+                    }
+                    else
+                    {
+                        <p>Giỏ hàng của bạn đang trống.</p>
+                        @Html.ActionLink("Tiếp tục mua sắm", "Index", "Home", null, new { @class = "btn btn-primary" })
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+
+@section scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+            console.log('Checkout page loaded');
+            console.log('jQuery version:', $.fn.jquery);
+
+            // Check if button exists
+            var btnChangeAddress = $('#btnChangeAddress');
+            console.log('btnChangeAddress exists:', btnChangeAddress.length > 0);
+
+            // Update delivery fee and total when delivery method changes
+            $('input[name="DeliveryMethod"]').on('change', function () {
+                updateDeliveryFee();
+            });
+
+            function updateDeliveryFee() {
+                try {
+                    var deliveryMethod = $('input[name="DeliveryMethod"]:checked').val();
+                    var subTotal = parseFloat(@Html.Raw(Json.Encode(Model.SubTotal))) || 0;
+                    var deliveryFee = 0;
+
+                    switch (deliveryMethod) {
+                        case 'Express':
+                            deliveryFee = 50000;
+                            break;
+                        case 'Standard':
+                            deliveryFee = 30000;
+                            break;
+                        case 'Economy':
+                            deliveryFee = 20000;
+                            break;
+                        default:
+                            deliveryFee = 30000;
+                    }
+
+                    var totalAmount = subTotal + deliveryFee;
+
+                    $('#deliveryFee').text(deliveryFee.toLocaleString('vi-VN') + ' VND');
+                    $('#totalAmount').text(totalAmount.toLocaleString('vi-VN') + ' VND');
+                } catch (e) {
+                    console.error('Error in updateDeliveryFee:', e);
+                }
+            }
+
+            // Initialize delivery fee on page load
+            updateDeliveryFee();
+
+            // Address modal functions - use document ready to ensure DOM is loaded
+            $(document).on('click', '#btnChangeAddress', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('Change address button clicked');
+                var modal = $('#addressModal');
+                console.log('Modal element:', modal.length);
+                if (modal.length > 0) {
+                    modal.css('display', 'block');
+                    // Populate current values
+                    var currentRecipientName = $('#RecipientName').val() || $('#recipientNameDisplay').text().trim();
+                    var currentRecipientPhone = $('#RecipientPhone').val() || $('#recipientPhoneDisplay').text().trim();
+                    var currentAddress = $('#DeliveryAddress').val() || '';
+                    $('#newRecipientName').val(currentRecipientName);
+                    $('#newRecipientPhone').val(currentRecipientPhone);
+                    $('#newAddress').val(currentAddress);
+                } else {
+                    console.error('Modal not found!');
+                }
+            });
+
+            $(document).on('click', '#btnSaveAddress', function(e) {
+                e.preventDefault();
+                var newRecipientName = $('#newRecipientName').val().trim();
+                var newRecipientPhone = $('#newRecipientPhone').val().trim();
+                var newAddress = $('#newAddress').val().trim();
+
+                // Validate required fields
+                if (!newRecipientName) {
+                    alert('Vui lòng nhập tên người nhận.');
+                    return;
+                }
+                if (!newAddress) {
+                    alert('Vui lòng nhập địa chỉ giao hàng.');
+                    return;
+                }
+
+                // Update hidden fields
+                $('#RecipientName').val(newRecipientName);
+                $('#RecipientPhone').val(newRecipientPhone);
+                $('#DeliveryAddress').val(newAddress);
+
+                // Update display
+                $('#recipientNameDisplay').text(newRecipientName);
+                $('#recipientPhoneDisplay').text(newRecipientPhone);
+
+                var addressText = $('#addressDisplay');
+                if (addressText.length > 0) {
+                    // Update address text with line breaks
+                    var addressHtml = newAddress.replace(/\n/g, '<br>');
+                    addressText.html(addressHtml);
+                }
+
+                $('#addressModal').css('display', 'none');
+            });
+
+            $(document).on('click', '#btnCancelAddress', function(e) {
+                e.preventDefault();
+                $('#addressModal').css('display', 'none');
+            });
+
+            // Close modal when clicking X
+            $(document).on('click', '.modal .close', function(e) {
+                e.preventDefault();
+                $('#addressModal').css('display', 'none');
+            });
+
+            // Close modal when clicking outside of modal content
+            $(document).on('click', '#addressModal', function(event) {
+                if ($(event.target).is('#addressModal')) {
+                    $('#addressModal').css('display', 'none');
+                }
+            });
+
+            // Prevent modal content clicks from closing modal
+            $(document).on('click', '.modal-content', function(event) {
+                event.stopPropagation();
+            });
+        });
+    </script>
+}
+
+<!-- Delivery Info Modal -->
+<div id="addressModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h3 style="margin-top: 0;">Thay đổi thông tin giao hàng</h3>
+        <div class="form-group">
+            <label for="newRecipientName">Tên người nhận: <span style="color: red;">*</span></label>
+            <input type="text" id="newRecipientName" class="form-control" placeholder="Nhập tên người nhận" />
+        </div>
+        <div class="form-group">
+            <label for="newRecipientPhone">Số điện thoại người nhận:</label>
+            <input type="text" id="newRecipientPhone" class="form-control" placeholder="Nhập số điện thoại người nhận" />
+        </div>
+        <div class="form-group">
+            <label for="newAddress">Địa chỉ giao hàng: <span style="color: red;">*</span></label>
+            <textarea id="newAddress" class="form-control address-textarea" rows="4" placeholder="Nhập địa chỉ giao hàng đầy đủ"></textarea>
+        </div>
+        <div style="margin-top: 15px;">
+            <button type="button" class="btn btn-primary" id="btnSaveAddress">Lưu</button>
+            <button type="button" class="btn btn-default" id="btnCancelAddress" style="margin-left: 10px;">Hủy</button>
+        </div>
+    </div>
+</div>
+

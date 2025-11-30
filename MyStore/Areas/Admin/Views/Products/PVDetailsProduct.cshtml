@@ -1,0 +1,78 @@
+@model MyStore.Models.Product
+
+@* Category *@
+<div class="form-group">
+    @Html.LabelFor(model => model.CategoryID, "Category", htmlAttributes: new { @class = "control-label col-md-2" })
+    <div class="col-md-10">
+        <p class="form-control-static">@(Model.Category != null ? Model.Category.CategoryName : "")</p>
+    </div>
+</div>
+
+@* Product Name *@
+<div class="form-group">
+    @Html.LabelFor(model => model.ProductName, htmlAttributes: new { @class = "control-label col-md-2" })
+    <div class="col-md-10">
+        <p class="form-control-static">@Html.DisplayFor(model => model.ProductName)</p>
+    </div>
+</div>
+
+@* Price *@
+<div class="form-group">
+    @Html.LabelFor(model => model.ProductPrice, htmlAttributes: new { @class = "control-label col-md-2" })
+    <div class="col-md-10">
+        @{
+            decimal price = Model.ProductPrice;
+            string priceDisplay = "";
+            if (price % 1 == 0)
+            {
+                priceDisplay = ((long)price).ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+            }
+            else
+            {
+                priceDisplay = price.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                priceDisplay = priceDisplay.TrimEnd('0').TrimEnd(',');
+            }
+        }
+        <p class="form-control-static">@priceDisplay</p>
+    </div>
+</div>
+
+@* Image *@
+<div class="form-group">
+    @Html.LabelFor(model => model.ProductImage, "Product Image", htmlAttributes: new { @class = "control-label col-md-2" })
+    <div class="col-md-10">
+        @{
+            string imageUrl = "";
+            if (!string.IsNullOrEmpty(Model.ProductImage))
+            {
+                imageUrl = Model.ProductImage;
+                if (imageUrl.StartsWith("~/"))
+                {
+                    imageUrl = Url.Content(imageUrl);
+                }
+            }
+            else
+            {
+                imageUrl = Url.Content("~/Content/Images/Products/default.png");
+            }
+        }
+        <img src="@imageUrl" alt="@Model.ProductName" style="max-width: 200px; max-height: 200px; border: 1px solid #ddd; padding: 5px;" />
+    </div>
+</div>
+
+@* Description *@
+<div class="form-group">
+    @Html.LabelFor(model => model.ProductDescription, htmlAttributes: new { @class = "control-label col-md-2" })
+    <div class="col-md-10">
+        <p class="form-control-static">@Html.DisplayFor(model => model.ProductDescription)</p>
+    </div>
+</div>
+
+@* Action buttons *@
+<div class="form-group">
+    <div class="col-md-offset-2 col-md-10">
+        @Html.ActionLink("Edit", "Edit", new { id = Model.ProductID }, new { @class = "btn btn-primary btn-sm" })
+        @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-primary btn-sm" })
+    </div>
+</div>
+

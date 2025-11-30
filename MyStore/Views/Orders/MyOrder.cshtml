@@ -1,0 +1,369 @@
+﻿@model MyStore.Models.MyOrderViewModel
+
+@{
+    ViewBag.Title = "Đơn hàng của tôi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .orders-container {
+        max-width: 1400px;
+        margin: 30px auto;
+        padding: 0 20px;
+    }
+
+    .search-section {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .search-form {
+        display: flex;
+        gap: 10px;
+    }
+
+    .search-input {
+        flex: 1;
+        padding: 10px 15px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    .search-btn {
+        padding: 10px 20px;
+        background: #007bff;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    .search-btn:hover {
+        background: #0056b3;
+    }
+
+    .tabs {
+        display: flex;
+        border-bottom: 2px solid #e0e0e0;
+        margin-bottom: 20px;
+        background: white;
+        border-radius: 8px 8px 0 0;
+        padding: 0 20px;
+    }
+
+    .tab {
+        padding: 15px 20px;
+        cursor: pointer;
+        border: none;
+        background: none;
+        font-size: 14px;
+        color: #666;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s;
+    }
+
+    .tab:hover {
+        color: #007bff;
+    }
+
+    .tab.active {
+        color: #007bff;
+        border-bottom-color: #007bff;
+        font-weight: 600;
+    }
+
+    .order-group {
+        margin-bottom: 30px;
+    }
+
+    .order-group-header {
+        background: #f8f9fa;
+        padding: 15px 20px;
+        border-radius: 8px 8px 0 0;
+        border: 1px solid #e0e0e0;
+        border-bottom: none;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .order-item {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .order-info {
+        flex: 1;
+    }
+
+    .order-id {
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 5px;
+    }
+
+    .order-date {
+        font-size: 12px;
+        color: #666;
+    }
+
+    .order-amount {
+        font-size: 18px;
+        font-weight: 600;
+        color: #007bff;
+    }
+
+    .order-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .btn-view-details, .btn-reorder {
+        padding: 8px 16px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 13px;
+        cursor: pointer;
+        border: none;
+        transition: all 0.3s;
+    }
+
+    .btn-view-details {
+        background: #007bff;
+        color: white;
+    }
+
+    .btn-view-details:hover {
+        background: #0056b3;
+        color: white;
+        text-decoration: none;
+    }
+
+    .btn-reorder {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-reorder:hover {
+        background: #218838;
+        color: white;
+        text-decoration: none;
+    }
+
+    .order-products {
+        margin-top: 15px;
+    }
+
+    .product-item {
+        display: flex;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .product-item:last-child {
+        border-bottom: none;
+    }
+
+    .product-image {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 4px;
+        margin-right: 15px;
+    }
+
+    .product-info {
+        flex: 1;
+    }
+
+    .product-name {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 5px;
+    }
+
+    .product-quantity {
+        font-size: 12px;
+        color: #666;
+    }
+
+    .product-price {
+        font-weight: 600;
+        color: #007bff;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #999;
+    }
+
+    .empty-state-icon {
+        font-size: 64px;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+</style>
+
+<div class="orders-container">
+    <h2 style="margin-bottom: 30px;">Đơn hàng của tôi</h2>
+
+    <!-- Search Section -->
+    <div class="search-section">
+        @using (Html.BeginForm("MyOrder", "Orders", FormMethod.Get, new { @class = "search-form" }))
+        {
+            @Html.HiddenFor(model => model.StatusFilter)
+            <input type="text" name="searchTerm" class="search-input" placeholder="Tìm kiếm theo mã đơn hàng hoặc tên sản phẩm" value="@Model.SearchTerm" />
+            <button type="submit" class="search-btn">
+                <i class="glyphicon glyphicon-search"></i> Tìm kiếm
+            </button>
+        }
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab @(Model.StatusFilter == "All" ? "active" : "")" onclick="filterOrders('All')">
+            Tất cả
+        </button>
+        <button class="tab @(Model.StatusFilter == "Pending" ? "active" : "")" onclick="filterOrders('Pending')">
+            Chờ thanh toán
+        </button>
+        <button class="tab @(Model.StatusFilter == "Processing" ? "active" : "")" onclick="filterOrders('Processing')">
+            Đang xử lý
+        </button>
+        <button class="tab @(Model.StatusFilter == "Shipping" ? "active" : "")" onclick="filterOrders('Shipping')">
+            Đang giao hàng
+        </button>
+        <button class="tab @(Model.StatusFilter == "Delivered" ? "active" : "")" onclick="filterOrders('Delivered')">
+            Đã giao
+        </button>
+        <button class="tab @(Model.StatusFilter == "Cancelled" ? "active" : "")" onclick="filterOrders('Cancelled')">
+            Đã hủy
+        </button>
+    </div>
+
+    <!-- Orders List -->
+    @if (Model.OrderGroups != null && Model.OrderGroups.Any() && Model.OrderGroups.Any(g => g.Orders.Any()))
+    {
+        foreach (var group in Model.OrderGroups)
+        {
+            <div class="order-group">
+                <div class="order-group-header">
+                    @group.StatusDisplay (@group.Orders.Count @(group.Orders.Count == 1 ? "đơn hàng" : "đơn hàng"))
+                </div>
+
+                @foreach (var orderWithDetails in group.Orders)
+                {
+                    <div class="order-item">
+                        <div class="order-header">
+                            <div class="order-info">
+                                <div class="order-id">Đơn hàng #@orderWithDetails.Order.OrderID</div>
+                                <div class="order-date">
+                                    @orderWithDetails.Order.OrderDate.ToString("dd/MM/yyyy HH:mm")
+                                </div>
+                            </div>
+                            <div class="order-amount">
+                                @orderWithDetails.Order.TotalAmount.ToString("N0") VND
+                            </div>
+                        </div>
+
+                        <div class="order-products">
+                            @foreach (var orderDetail in orderWithDetails.OrderDetails)
+                            {
+                                <div class="product-item">
+                                    <img src="@Url.Content(orderDetail.Product.ProductImage ?? "~/Content/Images/Products/default.png")"
+                                         alt="@orderDetail.Product.ProductName"
+                                         class="product-image" />
+                                    <div class="product-info">
+                                        <div class="product-name">@orderDetail.Product.ProductName</div>
+                                        <div class="product-quantity">
+                                            Quantity: @orderDetail.OrderDetail.Quantity x @orderDetail.OrderDetail.UnitPrice.ToString("N0") VND
+                                        </div>
+                                    </div>
+                                    <div class="product-price">
+                                        @((orderDetail.OrderDetail.Quantity * orderDetail.OrderDetail.UnitPrice).ToString("N0")) VND
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="order-actions">
+                            @Html.ActionLink("View Details", "Details", "Orders", new { id = orderWithDetails.Order.OrderID }, new { @class = "btn-view-details" })
+                            <button type="button" class="btn-reorder" onclick="reorder(@orderWithDetails.Order.OrderID)">
+                                Reorder
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="glyphicon glyphicon-shopping-cart"></i>
+            </div>
+            <h3>No orders found</h3>
+            <p>You haven't placed any orders yet.</p>
+            @Html.ActionLink("Continue Shopping", "Index", "Home", null, new { @class = "btn btn-primary" })
+        </div>
+    }
+</div>
+
+<script>
+    function filterOrders(status) {
+        var url = '@Url.Action("MyOrder", "Orders")';
+        var searchTerm = '@Model.SearchTerm';
+        url += '?statusFilter=' + status;
+        if (searchTerm) {
+            url += '&searchTerm=' + encodeURIComponent(searchTerm);
+        }
+        window.location.href = url;
+    }
+
+    function reorder(orderId) {
+        if (confirm('Add all products from this order to cart?')) {
+            $.ajax({
+                url: '@Url.Action("Reorder", "Orders")',
+                type: 'POST',
+                data: { orderId: orderId },
+                success: function(response) {
+                    if (response.success) {
+                        alert(response.message);
+                        // Update cart count
+                        if (response.cartCount !== undefined) {
+                            $('#cartCount').text(response.cartCount);
+                        }
+                    } else {
+                        alert(response.message);
+                    }
+                },
+                error: function() {
+                    alert('An error occurred while adding products to cart.');
+                }
+            });
+        }
+    }
+</script>
+

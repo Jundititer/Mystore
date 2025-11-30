@@ -1,0 +1,228 @@
+﻿@{
+    ViewBag.Title = "Liên hệ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .contact-page-container {
+        animation: fadeIn 0.6s ease-out;
+    }
+    .page-header {
+        background: linear-gradient(135deg, #3b82f6 0%, #1A94FF 100%);
+        color: white;
+        padding: 40px;
+        border-radius: 16px;
+        text-align: center;
+        margin-bottom: 40px;
+        box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.3);
+        animation: fadeInUp 0.6s ease-out;
+    }
+    .page-header h1 {
+        font-size: 42px;
+        font-weight: 800;
+        margin: 0;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        letter-spacing: -0.5px;
+    }
+    .page-header p {
+        font-size: 18px;
+        margin-top: 12px;
+        opacity: 0.95;
+    }
+    .contact-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+        margin-bottom: 40px;
+    }
+    .contact-card {
+        background: white;
+        padding: 32px;
+        border-radius: 16px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+    .contact-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+    .contact-icon {
+        font-size: 48px;
+        margin-bottom: 20px;
+        display: block;
+    }
+    .contact-card h3 {
+        font-size: 20px;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 12px;
+    }
+    .contact-card p {
+        color: #6B7280;
+        font-size: 15px;
+        line-height: 1.6;
+        margin: 0;
+    }
+    .contact-card a {
+        color: #3b82f6;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s ease;
+    }
+    .contact-card a:hover {
+        color: #D70018;
+    }
+    .contact-form-section {
+        background: white;
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    .contact-form-section h2 {
+        font-size: 28px;
+        font-weight: 800;
+        color: #111827;
+        margin-bottom: 24px;
+        text-align: center;
+    }
+    .form-group {
+        margin-bottom: 24px;
+    }
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+    .form-group input,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #E5E7EB;
+        border-radius: 8px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+        font-family: inherit;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #D70018;
+        box-shadow: 0 0 0 4px rgba(215, 0, 24, 0.1);
+    }
+    .form-group textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+    .submit-btn {
+        width: 100%;
+        padding: 16px;
+        background: #ffd500;
+        color: #000;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .submit-btn:hover {
+        background: #e6c000;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    @@media (max-width: 768px) {
+        .page-header {
+            padding: 32px 20px;
+        }
+        .page-header h1 {
+            font-size: 32px;
+        }
+        .contact-grid {
+            grid-template-columns: 1fr;
+        }
+        .contact-form-section {
+            padding: 24px;
+        }
+    }
+</style>
+
+<div class="contact-page-container">
+    <div class="page-header">
+        <h1>📞 LIÊN HỆ VỚI CHÚNG TÔI</h1>
+        <p>Chúng tôi luôn sẵn sàng hỗ trợ và giải đáp mọi thắc mắc của bạn</p>
+    </div>
+
+    <div class="contact-grid">
+        <div class="contact-card">
+            <span class="contact-icon">📍</span>
+            <h3>Địa chỉ</h3>
+            <p>
+                123 Đường ABC, Phường XYZ<br />
+                Quận 1, TP. Hồ Chí Minh<br />
+                Việt Nam
+            </p>
+        </div>
+        <div class="contact-card">
+            <span class="contact-icon">📱</span>
+            <h3>Điện thoại</h3>
+            <p>
+                Hotline: <a href="tel:1900123456">1900 123 456</a><br />
+                Mobile: <a href="tel:0912345678">0912 345 678</a>
+            </p>
+        </div>
+        <div class="contact-card">
+            <span class="contact-icon">✉️</span>
+            <h3>Email</h3>
+            <p>
+                Hỗ trợ: <a href="mailto:support@mystore.com">support@mystore.com</a><br />
+                Kinh doanh: <a href="mailto:sales@mystore.com">sales@mystore.com</a>
+            </p>
+        </div>
+        <div class="contact-card">
+            <span class="contact-icon">🕒</span>
+            <h3>Giờ làm việc</h3>
+            <p>
+                Thứ 2 - Thứ 6: 8:00 - 20:00<br />
+                Thứ 7 - Chủ nhật: 9:00 - 18:00
+            </p>
+        </div>
+    </div>
+
+    <div class="contact-form-section">
+        <h2>Gửi tin nhắn cho chúng tôi</h2>
+        <form>
+            <div class="form-group">
+                <label for="name">Họ và tên *</label>
+                <input type="text" id="name" name="name" required placeholder="Nhập họ và tên của bạn" />
+            </div>
+            <div class="form-group">
+                <label for="email">Email *</label>
+                <input type="email" id="email" name="email" required placeholder="Nhập email của bạn" />
+            </div>
+            <div class="form-group">
+                <label for="phone">Số điện thoại</label>
+                <input type="tel" id="phone" name="phone" placeholder="Nhập số điện thoại của bạn" />
+            </div>
+            <div class="form-group">
+                <label for="subject">Chủ đề *</label>
+                <input type="text" id="subject" name="subject" required placeholder="Nhập chủ đề tin nhắn" />
+            </div>
+            <div class="form-group">
+                <label for="message">Nội dung tin nhắn *</label>
+                <textarea id="message" name="message" required placeholder="Nhập nội dung tin nhắn của bạn..."></textarea>
+            </div>
+            <button type="submit" class="submit-btn">📤 Gửi tin nhắn</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.querySelector('form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        alert('Cảm ơn bạn đã liên hệ! Chúng tôi sẽ phản hồi trong thời gian sớm nhất.');
+        this.reset();
+    });
+</script>

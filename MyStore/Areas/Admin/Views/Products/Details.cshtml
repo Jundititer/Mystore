@@ -1,0 +1,17 @@
+﻿@model MyStore.Models.Product
+
+@{
+    ViewBag.Title = "Details";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2 class="bg-success">Product Details</h2>
+
+<div class="form-horizontal">
+    <hr />
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.ProductID)
+
+    @* Nhúng Partial View để hiển thị thông tin *@
+    @Html.Partial("PVDetailsProduct", Model)
+</div>

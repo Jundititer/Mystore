@@ -1,0 +1,393 @@
+﻿@model MyStore.Models.HomeViewModel
+
+@{
+    ViewBag.Title = "Tất cả sản phẩm";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .products-page-container {
+        animation: fadeIn 0.6s ease-out;
+    }
+    .page-header {
+        background: linear-gradient(135deg, #D70018 0%, #ff4757 100%);
+        color: white;
+        padding: 40px;
+        border-radius: 16px;
+        text-align: center;
+        margin-bottom: 40px;
+        box-shadow: 0 10px 25px -5px rgba(215, 0, 24, 0.3);
+        animation: fadeInUp 0.6s ease-out;
+    }
+    .page-header h1 {
+        font-size: 42px;
+        font-weight: 800;
+        margin: 0;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        letter-spacing: -0.5px;
+    }
+    .page-header p {
+        font-size: 18px;
+        margin-top: 12px;
+        opacity: 0.95;
+    }
+    .filter-section {
+        background: white;
+        padding: 24px;
+        border-radius: 12px;
+        margin-bottom: 32px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    .filter-form {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+    .filter-group {
+        flex: 1;
+        min-width: 200px;
+    }
+    .filter-group label {
+        display: block;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+    .filter-group select,
+    .filter-group input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #E5E7EB;
+        border-radius: 8px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+    }
+    .filter-group select:focus,
+    .filter-group input:focus {
+        outline: none;
+        border-color: #D70018;
+        box-shadow: 0 0 0 4px rgba(215, 0, 24, 0.1);
+    }
+    .filter-btn {
+        padding: 12px 32px;
+        background: #ffd500;
+        color: #000;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+    }
+    .filter-btn:hover {
+        background: #e6c000;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    .results-info {
+        background: #F3F4F6;
+        padding: 16px 24px;
+        border-radius: 8px;
+        margin-bottom: 24px;
+        font-size: 14px;
+        color: #374151;
+    }
+    .results-info strong {
+        color: #D70018;
+    }
+    @@media (max-width: 768px) {
+        .page-header {
+            padding: 32px 20px;
+        }
+        .page-header h1 {
+            font-size: 32px;
+        }
+        .filter-form {
+            flex-direction: column;
+        }
+        .filter-group {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="products-page-container">
+    @* Breadcrumb Navigation *@
+    <nav class="breadcrumb-nav" style="margin-bottom: 20px; font-size: 14px;">
+        <a href="@Url.Action("Index", "Home")" style="color: #6B7280; text-decoration: none;">Trang chủ</a>
+        <span style="margin: 0 8px; color: #9CA3AF;">/</span>
+        <span style="color: #374151; font-weight: 600;">Tất cả sản phẩm</span>
+    </nav>
+
+    <div class="page-header">
+        <h1>🛍️ TẤT CẢ SẢN PHẨM</h1>
+        <p>Khám phá bộ sưu tập đầy đủ các sản phẩm chất lượng cao</p>
+    </div>
+
+    <div class="filter-section">
+        @using (Html.BeginForm("AllProducts", "Home", FormMethod.Get, new { @class = "filter-form", id = "filterForm" }))
+        {
+            @Html.Hidden("sortBy", Model?.SortBy ?? "newest")
+            @Html.Hidden("sortOrder", Model?.SortOrder ?? "desc")
+
+            <div class="filter-group">
+                <label>Danh mục</label>
+                <select name="categoryId" class="form-control" onchange="submitFilterForm()">
+                    @{
+                        int? selectedCategoryId = null;
+                        if (!string.IsNullOrEmpty(Request.QueryString["categoryId"]))
+                        {
+                            int parsedId;
+                            if (int.TryParse(Request.QueryString["categoryId"], out parsedId))
+                            {
+                                selectedCategoryId = parsedId;
+                            }
+                        }
+                    }
+                    <option value="" @(!selectedCategoryId.HasValue ? "selected" : "")>Tất cả danh mục</option>
+                    @if (Model.Categories != null)
+                    {
+                        foreach (var item in Model.Categories)
+                        {
+                            <option value="@item.Value" @(selectedCategoryId.HasValue && item.Value == selectedCategoryId.Value.ToString() ? "selected" : "")>@item.Text</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Tìm kiếm</label>
+                <input type="text" name="search" value="@Model.SearchTerm" placeholder="Nhập tên sản phẩm..." class="form-control" />
+            </div>
+            <div class="filter-group">
+                <label>Giá từ (₫)</label>
+                <input type="number" name="minPrice" value="@Model.MinPrice" placeholder="0" class="form-control" min="0" step="1000" />
+            </div>
+            <div class="filter-group">
+                <label>Giá đến (₫)</label>
+                <input type="number" name="maxPrice" value="@Model.MaxPrice" placeholder="Không giới hạn" class="form-control" min="0" step="1000" />
+            </div>
+            <button type="submit" class="filter-btn">🔍 Tìm kiếm</button>
+        }
+    </div>
+
+    @* Sort Section *@
+    @if (Model.TotalCount > 0)
+    {
+        <div class="sort-section" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding: 16px; background: white; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            <div style="font-size: 14px; color: #6B7280;">
+                Hiển thị <strong style="color: #374151;">@((Model.Page - 1) * Model.PageSize + 1)</strong> - <strong style="color: #374151;">@(Math.Min(Model.Page * Model.PageSize, Model.TotalCount))</strong> trong tổng số <strong style="color: #374151;">@Model.TotalCount</strong> sản phẩm
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <label style="font-size: 14px; color: #374151; font-weight: 600; margin: 0;">Sắp xếp:</label>
+                <select id="sortSelect" style="padding: 8px 16px; border: 2px solid #E5E7EB; border-radius: 8px; font-size: 14px; cursor: pointer; transition: all 0.3s ease;" onchange="applySort()">
+                    @{
+                        string currentSortBy = Model?.SortBy ?? "newest";
+                        string currentSortOrder = Model?.SortOrder ?? "desc";
+                    }
+                    <option value="newest-desc" @(currentSortBy == "newest" && currentSortOrder == "desc" ? "selected" : "")>Mới nhất</option>
+                    <option value="newest-asc" @(currentSortBy == "newest" && currentSortOrder == "asc" ? "selected" : "")>Cũ nhất</option>
+                    <option value="price-asc" @(currentSortBy == "price" && currentSortOrder == "asc" ? "selected" : "")>Giá: Thấp đến Cao</option>
+                    <option value="price-desc" @(currentSortBy == "price" && currentSortOrder == "desc" ? "selected" : "")>Giá: Cao đến Thấp</option>
+                    <option value="name-asc" @(currentSortBy == "name" && currentSortOrder == "asc" ? "selected" : "")>Tên: A-Z</option>
+                    <option value="name-desc" @(currentSortBy == "name" && currentSortOrder == "desc" ? "selected" : "")>Tên: Z-A</option>
+                </select>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.SearchTerm) || Model.TotalCount > 0)
+    {
+        <div class="results-info">
+            @if (!string.IsNullOrEmpty(Model.SearchTerm))
+            {
+                <strong>Kết quả tìm kiếm cho: "@Model.SearchTerm"</strong>
+            }
+            <span> - Tìm thấy <strong>@Model.TotalCount</strong> sản phẩm</span>
+        </div>
+    }
+
+    @if (Model.TotalCount > 0)
+    {
+        @Html.Partial("PVProductList", Model)
+
+        if (Model.TotalPages > 1)
+        {
+            <style>
+                .products-pagination {
+                    margin-top: 32px;
+                    text-align: center;
+                }
+                .products-pagination .pagination {
+                    display: inline-flex;
+                    gap: 8px;
+                    list-style: none;
+                    padding: 0;
+                    margin: 0;
+                }
+                .products-pagination .pagination li {
+                    display: inline-block;
+                }
+                .products-pagination .pagination li a,
+                .products-pagination .pagination li span {
+                    display: inline-block;
+                    padding: 8px 16px;
+                    border-radius: 8px;
+                    text-decoration: none;
+                    color: #374151;
+                    background: white;
+                    border: 1px solid #E5E7EB;
+                    transition: all 0.3s ease;
+                    font-weight: 500;
+                }
+                .products-pagination .pagination li.active a {
+                    background: #ffd500;
+                    color: #000;
+                    border-color: transparent;
+                }
+                .products-pagination .pagination li:not(.disabled):not(.active) a:hover {
+                    background: #F9FAFB;
+                    border-color: #ffd500;
+                    transform: translateY(-2px);
+                }
+                .products-pagination .pagination li.disabled span {
+                    color: #9CA3AF;
+                    cursor: not-allowed;
+                }
+            </style>
+
+            <div class="products-pagination">
+                @{
+                    string paginationSortBy = Model?.SortBy ?? "newest";
+                    string paginationSortOrder = Model?.SortOrder ?? "desc";
+                    decimal? paginationMinPrice = Model?.MinPrice;
+                    decimal? paginationMaxPrice = Model?.MaxPrice;
+                }
+                <ul class="pagination">
+                    @* Previous button *@
+                    <li class="@(Model.Page == 1 ? "disabled" : "")">
+                        @if (Model.Page > 1)
+                        {
+                            <a href="@Url.Action("AllProducts", "Home", new { search = Model.SearchTerm, categoryId = Request.QueryString["categoryId"], page = Model.Page - 1, sortBy = paginationSortBy, sortOrder = paginationSortOrder, minPrice = paginationMinPrice, maxPrice = paginationMaxPrice })">« Trước</a>
+                        }
+                        else
+                        {
+                            <span>« Trước</span>
+                        }
+                    </li>
+
+                    @* Page numbers *@
+                    @{
+                        int startPage = Math.Max(1, Model.Page - 2);
+                        int endPage = Math.Min(Model.TotalPages, Model.Page + 2);
+                    }
+
+                    @if (startPage > 1)
+                    {
+                        <li><a href="@Url.Action("AllProducts", "Home", new { search = Model.SearchTerm, categoryId = Request.QueryString["categoryId"], page = 1, sortBy = paginationSortBy, sortOrder = paginationSortOrder, minPrice = paginationMinPrice, maxPrice = paginationMaxPrice })">1</a></li>
+                        if (startPage > 2)
+                        {
+                            <li class="disabled"><span>...</span></li>
+                        }
+                    }
+
+                    @for (int i = startPage; i <= endPage; i++)
+                    {
+                        <li class="@(i == Model.Page ? "active" : "")">
+                            <a href="@Url.Action("AllProducts", "Home", new { search = Model.SearchTerm, categoryId = Request.QueryString["categoryId"], page = i, sortBy = paginationSortBy, sortOrder = paginationSortOrder, minPrice = paginationMinPrice, maxPrice = paginationMaxPrice })">@i</a>
+                        </li>
+                    }
+
+                    @if (endPage < Model.TotalPages)
+                    {
+                        if (endPage < Model.TotalPages - 1)
+                        {
+                            <li class="disabled"><span>...</span></li>
+                        }
+                        <li><a href="@Url.Action("AllProducts", "Home", new { search = Model.SearchTerm, categoryId = Request.QueryString["categoryId"], page = Model.TotalPages, sortBy = paginationSortBy, sortOrder = paginationSortOrder, minPrice = paginationMinPrice, maxPrice = paginationMaxPrice })">@Model.TotalPages</a></li>
+                    }
+
+                    @* Next button *@
+                    <li class="@(Model.Page == Model.TotalPages ? "disabled" : "")">
+                        @if (Model.Page < Model.TotalPages)
+                        {
+                            <a href="@Url.Action("AllProducts", "Home", new { search = Model.SearchTerm, categoryId = Request.QueryString["categoryId"], page = Model.Page + 1, sortBy = paginationSortBy, sortOrder = paginationSortOrder, minPrice = paginationMinPrice, maxPrice = paginationMaxPrice })">Sau »</a>
+                        }
+                        else
+                        {
+                            <span>Sau »</span>
+                        }
+                    </li>
+                </ul>
+            </div>
+        }
+    }
+    else
+    {
+        <div style="text-align: center; padding: 80px 20px; background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+            <div style="font-size: 64px; margin-bottom: 24px;">📦</div>
+            <h2 style="color: #374151; margin-bottom: 12px;">Không tìm thấy sản phẩm</h2>
+            <p style="color: #6B7280; margin-bottom: 32px;">Vui lòng thử lại với từ khóa hoặc danh mục khác</p>
+            <a href="@Url.Action("AllProducts", "Home")" class="filter-btn" style="display: inline-block; text-decoration: none;">Xem tất cả sản phẩm</a>
+        </div>
+    }
+</div>
+
+<script>
+    function submitFilterForm() {
+        // Reset về trang 1 khi filter thay đổi
+        // Form sẽ tự động submit với giá trị categoryId đã chọn
+        var form = document.getElementById('filterForm');
+        // Reset page về 1 khi filter thay đổi
+        var pageInput = form.querySelector('input[name="page"]');
+        if (pageInput) {
+            pageInput.value = '1';
+        } else {
+            var pageHidden = document.createElement('input');
+            pageHidden.type = 'hidden';
+            pageHidden.name = 'page';
+            pageHidden.value = '1';
+            form.appendChild(pageHidden);
+        }
+        form.submit();
+    }
+
+    function applySort() {
+        var sortSelect = document.getElementById('sortSelect');
+        var value = sortSelect.value.split('-');
+        var sortBy = value[0];
+        var sortOrder = value[1];
+
+        var url = '@Url.Action("AllProducts", "Home")';
+        var params = new URLSearchParams();
+
+        @if (!string.IsNullOrEmpty(Model.SearchTerm))
+        {
+            <text>params.append('search', '@Model.SearchTerm');</text>
+        }
+
+        @if (Request.QueryString["categoryId"] != null)
+        {
+            <text>params.append('categoryId', '@Request.QueryString["categoryId"]');</text>
+        }
+
+        @if (Model != null && Model.MinPrice.HasValue)
+        {
+            <text>params.append('minPrice', '@Model.MinPrice.Value');</text>
+        }
+
+        @if (Model != null && Model.MaxPrice.HasValue)
+        {
+            <text>params.append('maxPrice', '@Model.MaxPrice.Value');</text>
+        }
+
+        params.append('sortBy', sortBy);
+        params.append('sortOrder', sortOrder);
+        params.append('page', '1');
+
+        window.location.href = url + '?' + params.toString();
+    }
+</script>
+

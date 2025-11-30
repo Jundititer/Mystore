@@ -1,0 +1,547 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Cửa hàng của tôi</title>
+    @{
+        Response.ContentEncoding = System.Text.Encoding.UTF8;
+        Response.Charset = "UTF-8";
+    }
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+    <style>
+        /* Header Styles - Premium Design */
+        .header-topmost {
+            background: linear-gradient(135deg, #D70018 0%, #b30014 100%);
+            color: white;
+            padding: 10px 0;
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+        .header-topmost::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+        .header-topmost .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+        .header-topmost .cta-button {
+            background: #ffd500;
+            color: #000;
+            padding: 6px 20px;
+            border-radius: 6px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .header-topmost .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+        }
+        .header-main {
+            background: #ffd500;
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+        .header-main.scrolled {
+            padding: 12px 0;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .header-main .container {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .header-logo {
+            font-size: 28px;
+            font-weight: 800;
+            color: #000;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            letter-spacing: -0.5px;
+        }
+        .header-logo:hover {
+            transform: scale(1.05);
+            color: #D70018;
+        }
+        .header-search-form {
+            flex: 1;
+            max-width: 600px;
+        }
+        .header-search {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .header-search input {
+            flex: 1;
+            height: 48px;
+            padding: 0 60px 0 50px;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            font-size: 15px;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .header-search input:focus {
+            outline: none;
+            border-color: #D70018;
+            box-shadow: 0 0 0 4px rgba(215, 0, 24, 0.1), 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .header-search .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-size: 18px;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .header-search .search-submit-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: linear-gradient(135deg, #D70018 0%, #b30014 100%);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1;
+            box-shadow: 0 2px 4px rgba(215, 0, 24, 0.3);
+        }
+        .header-search .search-submit-btn:hover {
+            background: linear-gradient(135deg, #b30014 0%, #D70018 100%);
+            transform: translateY(-50%) scale(1.05);
+            box-shadow: 0 4px 8px rgba(215, 0, 24, 0.4);
+        }
+        .header-search .search-submit-btn:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+        .header-search .search-submit-btn .glyphicon {
+            font-size: 16px;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .header-cart {
+            position: relative;
+            color: #333;
+            text-decoration: none;
+            font-size: 22px;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .header-cart:hover {
+            background: rgba(0,0,0,0.05);
+            transform: scale(1.1);
+        }
+        .header-cart .badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: linear-gradient(135deg, #D70018 0%, #b30014 100%);
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            box-shadow: 0 2px 4px rgba(215, 0, 24, 0.3);
+            animation: bounce 1s infinite;
+        }
+        .header-nav {
+            background: white;
+            border-bottom: 1px solid #E5E7EB;
+            padding: 12px 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .header-nav .nav-menu {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            gap: 32px;
+        }
+        .header-nav .nav-menu li {
+            position: relative;
+        }
+        .header-nav .nav-menu li::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #ffd500, #D70018);
+            transition: width 0.3s ease;
+        }
+        .header-nav .nav-menu li:hover::after {
+            width: 100%;
+        }
+        .header-nav .nav-menu li a {
+            color: #374151;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 8px 0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .header-nav .nav-menu li a:hover {
+            color: #D70018;
+        }
+        .header-account {
+            color: #333;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .header-account:hover {
+            background: rgba(0,0,0,0.05);
+            color: #D70018;
+        }
+        @@media (max-width: 768px) {
+            .header-topmost { display: none; }
+            .header-main .container { flex-wrap: wrap; }
+            .header-search-form { order: 3; width: 100%; max-width: 100%; }
+            .header-search { width: 100%; }
+            .header-nav .nav-menu { flex-wrap: wrap; gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Topmost Banner -->
+    <div class="header-topmost">
+        <div class="container">
+            <span>🎁 KHUYẾN MÃI ĐẶC BIỆT - GIẢM ĐẾN 50%</span>
+            <a href="#" class="cta-button">XEM NGAY</a>
+        </div>
+    </div>
+
+    <!-- Main Header Bar -->
+    <div class="header-main">
+        <div class="container">
+            <a href="@Url.Action("Index", "Home")" class="header-logo">My Store</a>
+            @using (Html.BeginForm("Index", "Home", FormMethod.Get, new { @class = "header-search-form" }))
+            {
+                <div class="header-search">
+                    <span class="glyphicon glyphicon-search search-icon"></span>
+                    <input type="text" name="search" id="headerSearchInput" placeholder="Tìm kiếm sản phẩm..." value="@Request.QueryString["search"]" />
+                    <button type="submit" class="search-submit-btn" title="Tìm kiếm">
+                        <span class="glyphicon glyphicon-search"></span>
+                    </button>
+                </div>
+            }
+            <div class="header-actions">
+                <a href="@Url.Action("Index", "Cart")" class="header-cart">
+                    <span class="glyphicon glyphicon-shopping-cart"></span>
+                    <span id="cartCount" class="badge">@(Session["Cart"] != null ? ((System.Collections.Generic.List<MyStore.Models.CartItem>)Session["Cart"]).Sum(c => c.Quantity) : 0)</span>
+                </a>
+                @if (Request.IsAuthenticated)
+                {
+                    <div class="dropdown">
+                        <a href="#" class="header-account dropdown-toggle" data-toggle="dropdown">
+                            <span class="glyphicon glyphicon-user"></span>
+                            <span class="caret"></span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li>@Html.ActionLink("Hồ sơ của tôi", "Details", "Customers")</li>
+                            <li>@Html.ActionLink("Lịch sử đơn hàng", "MyOrder", "Orders")</li>
+                            <li role="separator" class="divider"></li>
+                            <li>@Html.ActionLink("Đăng xuất", "Logout", "Account")</li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a href="@Url.Action("Login", "Account")" class="header-account">Đăng nhập</a>
+                    <a href="@Url.Action("Register", "Account")" class="header-account">Đăng ký</a>
+                }
+                @if (Session["UserRole"] != null && Session["UserRole"].ToString() == "A")
+                {
+                    <a href="@Url.Action("Index", "Home", new { area = "Admin" })" class="header-account">Quản trị</a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <div class="header-nav">
+        <div class="container">
+            <ul class="nav-menu">
+                <li>@Html.ActionLink("Trang chủ", "Index", "Home")</li>
+                <li>@Html.ActionLink("Sản phẩm", "AllProducts", "Home")</li>
+                <li>@Html.ActionLink("Khuyến mãi", "Promotions", "Home")</li>
+                <li>@Html.ActionLink("Liên hệ", "Contact", "Home")</li>
+            </ul>
+        </div>
+    </div>
+    <div class="container body-content" style="max-width: 1400px; margin: 0 auto; padding: 24px 20px;">
+        @RenderBody()
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container" style="max-width: 1400px;">
+            <div class="footer-grid">
+                <div>
+                    <h4>Về chúng tôi</h4>
+                    <ul>
+                        <li><a href="#">Giới thiệu</a></li>
+                        <li><a href="#">Tuyển dụng</a></li>
+                        <li><a href="#">Liên hệ</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Hỗ trợ</h4>
+                    <ul>
+                        <li><a href="#">Hướng dẫn mua hàng</a></li>
+                        <li><a href="#">Chính sách đổi trả</a></li>
+                        <li><a href="#">Câu hỏi thường gặp</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Thanh toán</h4>
+                    <div class="payment-methods">
+                        <span>Visa</span>
+                        <span>Mastercard</span>
+                        <span>COD</span>
+                        <span>Momo</span>
+                        <span>ZaloPay</span>
+                    </div>
+                </div>
+                <div>
+                    <h4>Kết nối</h4>
+                    <div class="social-icons">
+                        <a href="#" title="Facebook">📘</a>
+                        <a href="#" title="Instagram">📷</a>
+                        <a href="#" title="YouTube">📺</a>
+                        <a href="#" title="TikTok">🎵</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-copyright">
+                <p>&copy; @DateTime.Now.Year - My Store. Tất cả quyền được bảo lưu.</p>
+            </div>
+        </div>
+    </footer>
+
+    <style>
+        footer {
+            background: linear-gradient(135deg, #F9FAFB 0%, #FFFFFF 100%);
+            border-top: 1px solid #E5E7EB;
+            margin-top: 80px;
+            padding: 64px 0 32px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ffd500, #D70018, #3b82f6, #ffd500);
+            background-size: 200% 100%;
+            animation: shimmer 3s linear infinite;
+        }
+        footer .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        @@media (min-width: 768px) {
+            footer .footer-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        footer h4 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 12px;
+        }
+        footer h4::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background: linear-gradient(90deg, #ffd500, #D70018);
+            border-radius: 2px;
+        }
+        footer ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        footer ul li {
+            margin-bottom: 12px;
+        }
+        footer ul li a {
+            color: #6B7280;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            display: inline-block;
+            position: relative;
+        }
+        footer ul li a::before {
+            content: '';
+            position: absolute;
+            left: -12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 2px;
+            background: #ffd500;
+            transition: width 0.3s ease;
+        }
+        footer ul li a:hover {
+            color: #D70018;
+            transform: translateX(8px);
+        }
+        footer ul li a:hover::before {
+            width: 8px;
+        }
+        footer .footer-copyright {
+            border-top: 1px solid #E5E7EB;
+            padding-top: 32px;
+            text-align: center;
+            color: #6B7280;
+            font-size: 13px;
+        }
+        footer .payment-methods span {
+            background: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #6B7280;
+            border: 1px solid #E5E7EB;
+            transition: all 0.3s ease;
+            display: inline-block;
+            margin: 4px;
+        }
+        footer .payment-methods span:hover {
+            border-color: #ffd500;
+            color: #D70018;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        footer .social-icons a {
+            color: #6B7280;
+            font-size: 24px;
+            text-decoration: none;
+            margin: 0 8px;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        footer .social-icons a:hover {
+            color: #D70018;
+            transform: translateY(-4px) scale(1.2);
+        }
+    </style>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    <script>
+        // Header scroll effect
+        $(window).scroll(function() {
+            if ($(this).scrollTop() > 50) {
+                $('.header-main').addClass('scrolled');
+            } else {
+                $('.header-main').removeClass('scrolled');
+            }
+        });
+
+        // Smooth scroll for anchor links
+        $('a[href^="#"]').on('click', function(event) {
+            var target = $(this.getAttribute('href'));
+            if( target.length ) {
+                event.preventDefault();
+                $('html, body').stop().animate({
+                    scrollTop: target.offset().top - 80
+                }, 1000);
+            }
+        });
+
+        // Fade in animation on page load
+        $(document).ready(function() {
+            $('.animate-on-load').each(function(index) {
+                $(this).delay(index * 100).queue(function(next) {
+                    $(this).addClass('animate-fadeIn');
+                    next();
+                });
+            });
+
+            // Header search functionality
+            var $searchInput = $('#headerSearchInput');
+            var $searchForm = $('.header-search-form');
+
+            // Focus search input when clicking search icon
+            $('.header-search .search-icon').on('click', function() {
+                $searchInput.focus();
+            });
+
+            // Handle Enter key in search input
+            $searchInput.on('keypress', function(e) {
+                if (e.which === 13) { // Enter key
+                    e.preventDefault();
+                    $searchForm.submit();
+                }
+            });
+
+            // Clear search if empty on submit
+            $searchForm.on('submit', function() {
+                var searchValue = $searchInput.val().trim();
+                if (searchValue === '') {
+                    // Redirect to home without search parameter
+                    window.location.href = '@Url.Action("Index", "Home")';
+                    return false;
+                }
+            });
+        });
+    </script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

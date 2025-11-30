@@ -1,0 +1,759 @@
+﻿@model MyStore.Models.ProductDetailViewModel
+
+@{
+    ViewBag.Title = "Chi tiết sản phẩm";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .product-detail-container {
+        animation: fadeIn 0.6s ease-out;
+    }
+    .product-image-section {
+        background: white;
+        border-radius: 12px;
+        padding: 12px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        position: sticky;
+        top: 100px;
+        transition: all 0.3s ease;
+        margin-bottom: 16px;
+    }
+    .product-image-section:hover {
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+    .product-image-wrapper {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        border-radius: 12px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #F9FAFB 0%, #F3F4F6 100%);
+    }
+    .product-image-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .product-image-wrapper:hover img {
+        transform: scale(1.05);
+    }
+    .product-badge-detail {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        background: linear-gradient(135deg, #D70018 0%, #b30014 100%);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        box-shadow: 0 10px 15px -3px rgba(215, 0, 24, 0.3);
+        animation: pulse 2s infinite;
+    }
+    .product-info-section {
+        background: white;
+        border-radius: 12px;
+        padding: 16px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        animation: fadeInUp 0.6s ease-out 0.2s both;
+        height: fit-content;
+    }
+    .product-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 6px;
+        line-height: 1.3;
+    }
+    .product-category {
+        display: inline-block;
+        background: linear-gradient(135deg, #3b82f6 0%, #1A94FF 100%);
+        color: white;
+        padding: 3px 10px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+    .product-price-section {
+        background: linear-gradient(135deg, #F9FAFB 0%, #FFFFFF 100%);
+        border-radius: 8px;
+        padding: 12px;
+        margin: 10px 0;
+        border: 1px solid #E5E7EB;
+    }
+    .product-price {
+        font-size: 26px;
+        font-weight: 800;
+        color: #D70018;
+        margin: 0;
+        line-height: 1.2;
+    }
+    .product-price-old {
+        font-size: 14px;
+        color: #9CA3AF;
+        text-decoration: line-through;
+        margin-right: 8px;
+        display: inline-block;
+        margin-bottom: 2px;
+    }
+    .product-stats {
+        display: flex;
+        gap: 8px;
+        margin: 10px 0;
+        flex-wrap: wrap;
+    }
+    .product-stat {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        background: #F9FAFB;
+        border-radius: 6px;
+        border: 1px solid #E5E7EB;
+    }
+    .product-stat-icon {
+        font-size: 14px;
+        color: #3b82f6;
+    }
+    .product-stat-value {
+        font-size: 13px;
+        font-weight: 700;
+        color: #111827;
+    }
+    .product-stat-label {
+        font-size: 11px;
+        color: #6B7280;
+    }
+    .product-description {
+        margin: 10px 0;
+        padding: 10px 12px;
+        background: #F9FAFB;
+        border-radius: 6px;
+        border-left: 3px solid #ffd500;
+    }
+    .product-description h4 {
+        font-size: 14px;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 4px;
+    }
+    .product-description p {
+        font-size: 13px;
+        line-height: 1.4;
+        color: #374151;
+        margin: 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .purchase-section {
+        background: linear-gradient(135deg, #F9FAFB 0%, #FFFFFF 100%);
+        border-radius: 12px;
+        padding: 16px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        border: 1px solid #E5E7EB;
+        animation: fadeInUp 0.6s ease-out 0.4s both;
+        margin-top: 16px;
+    }
+    .purchase-section h4 {
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .quantity-selector {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+    .quantity-selector label {
+        font-weight: 600;
+        color: #374151;
+        font-size: 14px;
+        min-width: 70px;
+    }
+    .quantity-input-wrapper {
+        display: flex;
+        align-items: center;
+        border: 2px solid #E5E7EB;
+        border-radius: 6px;
+        overflow: hidden;
+        background: white;
+    }
+    .quantity-btn {
+        width: 36px;
+        height: 36px;
+        border: none;
+        background: #F9FAFB;
+        color: #374151;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .quantity-btn:hover {
+        background: #E5E7EB;
+        color: #111827;
+    }
+    .quantity-btn:active {
+        transform: scale(0.95);
+    }
+    .quantity-input {
+        width: 60px;
+        height: 36px;
+        border: none;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 600;
+        color: #111827;
+        outline: none;
+    }
+    .subtotal-section {
+        background: #ffd500;
+        border-radius: 8px;
+        padding: 10px;
+        margin-bottom: 10px;
+        text-align: center;
+    }
+    .subtotal-label {
+        font-size: 11px;
+        color: #6B7280;
+        margin-bottom: 2px;
+        font-weight: 500;
+    }
+    .subtotal-value {
+        font-size: 20px;
+        font-weight: 800;
+        color: #111827;
+    }
+    .add-to-cart-btn {
+        width: 100%;
+        padding: 10px;
+        font-size: 14px;
+        font-weight: 700;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #D70018 0%, #B30014 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(215, 0, 24, 0.3);
+    }
+    .add-to-cart-btn::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+    .add-to-cart-btn:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+    .add-to-cart-btn:hover {
+        background: linear-gradient(135deg, #B30014 0%, #D70018 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px -5px rgba(215, 0, 24, 0.4);
+    }
+    .add-to-cart-btn:active {
+        transform: translateY(0);
+    }
+    .back-button {
+        margin-top: 10px;
+    }
+    .back-button a {
+        font-size: 13px;
+        padding: 8px 16px;
+    }
+    .related-products-section {
+        margin-top: 40px;
+        animation: fadeInUp 0.6s ease-out 0.6s both;
+    }
+    .section-title-modern {
+        font-size: 22px;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 24px;
+        text-align: center;
+        position: relative;
+        padding-bottom: 12px;
+    }
+    .section-title-modern::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 4px;
+        background: linear-gradient(90deg, #ffd500, #D70018);
+        border-radius: 2px;
+    }
+    @@media (max-width: 768px) {
+        .product-title {
+            font-size: 18px;
+        }
+        .product-price {
+            font-size: 22px;
+        }
+        .product-price-old {
+            font-size: 13px;
+        }
+        .product-image-section {
+            position: static;
+            margin-bottom: 16px;
+            padding: 10px;
+        }
+        .product-info-section {
+            padding: 14px;
+        }
+        .purchase-section {
+            padding: 14px;
+        }
+        .subtotal-value {
+            font-size: 18px;
+        }
+    }
+</style>
+
+<div class="product-detail-container">
+    @* Breadcrumb Navigation *@
+    <nav class="breadcrumb-nav" style="margin-bottom: 20px; font-size: 14px;">
+        <a href="@Url.Action("Index", "Home")" style="color: #6B7280; text-decoration: none;">Trang chủ</a>
+        <span style="margin: 0 8px; color: #9CA3AF;">/</span>
+        <a href="@Url.Action("AllProducts", "Home")" style="color: #6B7280; text-decoration: none;">Sản phẩm</a>
+        @if (Model.Product.Category != null)
+        {
+            <span style="margin: 0 8px; color: #9CA3AF;">/</span>
+            <span style="color: #6B7280;">@Model.Product.Category.CategoryName</span>
+        }
+        <span style="margin: 0 8px; color: #9CA3AF;">/</span>
+        <span style="color: #374151; font-weight: 600;">@Model.Product.ProductName</span>
+    </nav>
+
+    <div class="row">
+        @* Product Image Section *@
+    <div class="col-md-6">
+            <div class="product-image-section">
+        @{
+            string imageUrl = "";
+            if (!string.IsNullOrEmpty(Model.Product.ProductImage))
+            {
+                imageUrl = Model.Product.ProductImage;
+                if (imageUrl.StartsWith("~/"))
+                {
+                    imageUrl = Url.Content(imageUrl);
+                }
+            }
+            else
+            {
+                imageUrl = Url.Content("~/Content/Images/Products/default.png");
+            }
+        }
+                <div class="product-image-wrapper">
+                    <img src="@imageUrl" alt="@Model.Product.ProductName" />
+                    <div class="product-badge-detail">HOT</div>
+                </div>
+            </div>
+    </div>
+
+        @* Product Information Section *@
+    <div class="col-md-6">
+            <div class="product-info-section">
+                <h1 class="product-title">@Model.Product.ProductName</h1>
+                <span class="product-category">@Model.Product.Category.CategoryName</span>
+
+                @{
+                    decimal price = Model.Product.ProductPrice;
+                    string priceDisplay = "";
+                    if (price % 1 == 0)
+                    {
+                        priceDisplay = ((long)price).ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                    }
+                    else
+                    {
+                        priceDisplay = price.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                        priceDisplay = priceDisplay.TrimEnd('0').TrimEnd(',');
+                    }
+
+                    decimal oldPrice = price * 1.2m;
+                    string oldPriceDisplay = "";
+                    if (oldPrice % 1 == 0)
+                    {
+                        oldPriceDisplay = ((long)oldPrice).ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                }
+                else
+                {
+                        oldPriceDisplay = oldPrice.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                        oldPriceDisplay = oldPriceDisplay.TrimEnd('0').TrimEnd(',');
+                    }
+                }
+
+                <div class="product-price-section">
+                    <div style="margin-bottom: 8px;">
+                        <span class="product-price-old">@oldPriceDisplay<text>₫</text></span>
+                    </div>
+                    <p class="product-price">
+                        @priceDisplay<text>₫</text>
+                    </p>
+                </div>
+
+                <div class="product-stats">
+                    <div class="product-stat">
+                        <span class="product-stat-icon glyphicon glyphicon-shopping-cart"></span>
+                        <div>
+                            <div class="product-stat-value">@Model.TotalSold</div>
+                            <div class="product-stat-label">Đã bán</div>
+                        </div>
+                    </div>
+                    <div class="product-stat">
+                        <span class="product-stat-icon glyphicon glyphicon-star"></span>
+                        <div>
+                            <div class="product-stat-value">4.8</div>
+                            <div class="product-stat-label">Đánh giá</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-description">
+                    <h4>Mô tả sản phẩm</h4>
+                    <p>@Model.Product.ProductDescription</p>
+        </div>
+
+        @* Purchase Section *@
+                <div class="purchase-section">
+                    <h4>
+                        <span class="glyphicon glyphicon-shopping-cart"></span>
+                        Thêm vào giỏ hàng
+                    </h4>
+
+                    <div class="quantity-selector">
+                        <label style="font-weight: 600; color: #374151;">Số lượng:</label>
+                        <div class="quantity-input-wrapper">
+                            <button type="button" class="quantity-btn" id="btnDecrease">-</button>
+                            <input type="number" id="quantity" name="quantity" value="1" min="1" class="quantity-input" />
+                            <button type="button" class="quantity-btn" id="btnIncrease">+</button>
+            </div>
+                </div>
+
+                    <div class="subtotal-section">
+                        <div class="subtotal-label">Tổng tiền</div>
+                        <div class="subtotal-value" id="subtotalValue">
+                        @{
+                            string subtotalDisplay = "";
+                            if (price % 1 == 0)
+                            {
+                                subtotalDisplay = ((long)price).ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                            }
+                            else
+                            {
+                                subtotalDisplay = price.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                                subtotalDisplay = subtotalDisplay.TrimEnd('0').TrimEnd(',');
+                            }
+                        }
+                            @subtotalDisplay<text>₫</text>
+                        </div>
+                    </div>
+
+                    <button type="button" id="btnAddToCart" class="add-to-cart-btn btn-modern">
+                        <span class="glyphicon glyphicon-shopping-cart"></span> Thêm vào giỏ hàng
+                    </button>
+
+                    <div class="back-button">
+                        @Html.ActionLink("← Quay lại trang chủ", "Index", "Home", null, new { @class = "btn-modern btn-outline" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Related Products *@
+@if (Model.RelatedProducts != null && Model.RelatedProducts.Any())
+{
+    <div class="related-products-section">
+        <h2 class="section-title-modern">Sản phẩm liên quan</h2>
+        @Html.Partial("PVRelatedProducts", Model.RelatedProducts)
+    </div>
+}
+
+@* Top Deals *@
+<div class="related-products-section">
+    @Html.Partial("PVTopDeals", Model)
+</div>
+
+<style>
+    /* Toast Notification Styles */
+    .toast-notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        min-width: 300px;
+        max-width: 400px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        z-index: 10000;
+        animation: slideInRight 0.3s ease-out;
+        border-left: 4px solid #5cb85c;
+    }
+
+    .toast-notification.error {
+        border-left-color: #d9534f;
+    }
+
+    .toast-notification .toast-header {
+        padding: 15px 20px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+        border-radius: 12px 12px 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .toast-notification .toast-header .toast-title {
+        font-weight: bold;
+        color: #333;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .toast-notification .toast-header .toast-title i {
+        font-size: 20px;
+        color: #5cb85c;
+    }
+
+    .toast-notification.error .toast-header .toast-title i {
+        color: #d9534f;
+    }
+
+    .toast-notification .toast-header .toast-close {
+        background: none;
+        border: none;
+        font-size: 20px;
+        color: #999;
+        cursor: pointer;
+        padding: 0;
+        width: 24px;
+        height: 24px;
+        line-height: 24px;
+        text-align: center;
+        transition: all 0.2s ease;
+    }
+
+    .toast-notification .toast-header .toast-close:hover {
+        color: #333;
+        transform: scale(1.2);
+    }
+
+    .toast-notification .toast-body {
+        padding: 15px 20px;
+        color: #333;
+    }
+
+    @@keyframes slideInRight {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    @@keyframes slideOutRight {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+    }
+
+    .toast-notification.hiding {
+        animation: slideOutRight 0.3s ease-out forwards;
+    }
+
+    #cartCount.animated {
+        animation: bounce 0.5s ease;
+    }
+</style>
+
+<script type="text/javascript">
+    var productPrice = @Html.Raw(Json.Encode(Model.Product.ProductPrice));
+    var productId = @Html.Raw(Json.Encode(Model.Product.ProductID));
+
+    function formatPrice(price) {
+        var num = parseFloat(price);
+        if (isNaN(num)) return "0";
+
+        if (num % 1 === 0) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        } else {
+            var formatted = num.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+            formatted = formatted.replace(/\.?0+$/, '');
+            return formatted.replace(/\./g, ',');
+        }
+    }
+
+    function showToast(message, isError) {
+        jQuery('.toast-notification').remove();
+
+        var toastClass = isError ? 'toast-notification error' : 'toast-notification';
+        var iconClass = isError ? 'glyphicon-remove-circle' : 'glyphicon-ok-circle';
+        var title = isError ? 'Lỗi' : 'Thành công';
+
+        var toastHtml = '<div class="' + toastClass + '">' +
+            '<div class="toast-header">' +
+            '<div class="toast-title">' +
+            '<i class="glyphicon ' + iconClass + '"></i>' +
+            '<span>' + title + '</span>' +
+            '</div>' +
+            '<button type="button" class="toast-close" onclick="jQuery(this).closest(\'.toast-notification\').remove()">&times;</button>' +
+            '</div>' +
+            '<div class="toast-body">' + message + '</div>' +
+            '</div>';
+
+        jQuery('body').append(toastHtml);
+
+        setTimeout(function() {
+            var $toast = jQuery('.toast-notification');
+            $toast.addClass('hiding');
+            setTimeout(function() {
+                $toast.remove();
+            }, 300);
+        }, 3000);
+    }
+
+    function updateCartCount(count) {
+        var cartBadge = jQuery('#cartCount');
+        if (cartBadge.length > 0) {
+            cartBadge.addClass('animated');
+            setTimeout(function() {
+                cartBadge.text(count);
+            }, 100);
+            setTimeout(function() {
+                cartBadge.removeClass('animated');
+            }, 600);
+        }
+    }
+
+    function addToCart() {
+        if (typeof jQuery === 'undefined') {
+            showToast('jQuery chưa được tải. Vui lòng làm mới trang.', true);
+            return false;
+        }
+
+        var quantity = parseInt(jQuery('#quantity').val()) || 1;
+        if (quantity < 1) {
+            quantity = 1;
+            jQuery('#quantity').val(1);
+        }
+
+        var $btn = jQuery('#btnAddToCart');
+        var originalHtml = $btn.html();
+        $btn.prop('disabled', true).html('<span class="loading-spinner"></span> Đang thêm...');
+
+        jQuery.ajax({
+            url: '@Url.Action("AddItem", "Cart")',
+            type: 'POST',
+            data: {
+                productId: productId,
+                quantity: quantity
+            },
+            dataType: 'json',
+            success: function(response) {
+                $btn.prop('disabled', false).html(originalHtml);
+
+                if (response && response.success) {
+                    var message = response.message || 'Đã thêm sản phẩm vào giỏ hàng!';
+                    showToast(message, false);
+
+                    if (response.cartCount !== undefined) {
+                        updateCartCount(response.cartCount);
+                    }
+                } else {
+                    var errorMessage = response ? response.message : 'Không thể thêm sản phẩm vào giỏ hàng.';
+                    showToast(errorMessage, true);
+                }
+            },
+            error: function(xhr, status, error) {
+                $btn.prop('disabled', false).html(originalHtml);
+                var errorMsg = 'Đã xảy ra lỗi: ';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMsg = xhr.responseJSON.message;
+                } else {
+                    errorMsg += error;
+                }
+                showToast(errorMsg, true);
+            }
+        });
+
+        return false;
+    }
+</script>
+
+@section scripts {
+    <script type="text/javascript">
+        jQuery(document).ready(function($) {
+            function updateSubtotal() {
+                var quantity = parseInt($('#quantity').val()) || 1;
+                if (quantity < 1) {
+                    quantity = 1;
+                    $('#quantity').val(1);
+                }
+                var subtotal = productPrice * quantity;
+                $('#subtotalValue').html(formatPrice(subtotal) + '<text>₫</text>');
+            }
+
+            $('#quantity').on('change keyup input', function() {
+                updateSubtotal();
+            });
+
+            $('#btnIncrease').on('click', function() {
+                var current = parseInt($('#quantity').val()) || 1;
+                $('#quantity').val(current + 1).trigger('change');
+            });
+
+            $('#btnDecrease').on('click', function() {
+                var current = parseInt($('#quantity').val()) || 1;
+                if (current > 1) {
+                    $('#quantity').val(current - 1).trigger('change');
+                }
+            });
+
+            $('#btnAddToCart').off('click').on('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                addToCart();
+                return false;
+            });
+
+            updateSubtotal();
+        });
+    </script>
+}

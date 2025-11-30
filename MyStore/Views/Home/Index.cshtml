@@ -1,0 +1,229 @@
+﻿@model MyStore.Models.HomeViewModel
+
+@{
+    ViewBag.Title = "Trang chủ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@* Banner Section *@
+@Html.Partial("PVBanner")
+
+<style>
+    .section-banner {
+        background: linear-gradient(135deg, #D70018 0%, #ff4757 100%);
+        color: white;
+        padding: 32px 40px;
+        margin: 40px 0 32px 0;
+        border-radius: 16px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 25px -5px rgba(215, 0, 24, 0.3);
+        animation: fadeInUp 0.6s ease-out;
+    }
+    .section-banner::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: float 6s ease-in-out infinite;
+    }
+    .section-banner h2 {
+        font-size: 36px;
+        font-weight: 800;
+        margin: 0;
+        color: white;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        position: relative;
+        z-index: 1;
+        letter-spacing: -0.5px;
+    }
+    .section-banner.blue {
+        background: linear-gradient(135deg, #1A94FF 0%, #3b82f6 100%);
+        box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.3);
+    }
+    .section-banner.orange {
+        background: linear-gradient(135deg, #FC7600 0%, #ff6b35 100%);
+        box-shadow: 0 10px 25px -5px rgba(252, 118, 0, 0.3);
+    }
+    @@media (max-width: 768px) {
+        .section-banner {
+            padding: 24px 20px;
+            margin: 32px 0 24px 0;
+        }
+        .section-banner h2 {
+            font-size: 28px;
+        }
+    }
+    .section-title {
+        font-size: 24px;
+        font-weight: bold;
+        color: #111827;
+        margin: 32px 0 16px 0;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #ffd500;
+    }
+    .search-info {
+        background: #F3F4F6;
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 24px;
+        font-size: 14px;
+        color: #374151;
+    }
+</style>
+
+@* Featured Products Section *@
+@if (Model.FeaturedProducts != null && Model.FeaturedProducts.Any())
+{
+    <div class="section-banner blue">
+        <h2>🔥 SẢN PHẨM NỔI BẬT</h2>
+    </div>
+    @Html.Partial("PVFeaturedProducts", Model.FeaturedProducts)
+}
+
+@* Product List Section *@
+@if (!string.IsNullOrEmpty(Model.SearchTerm))
+{
+    <div class="search-info">
+        <strong>Kết quả tìm kiếm cho: "@Model.SearchTerm"</strong> - Tìm thấy <strong>@Model.TotalCount</strong> sản phẩm
+    </div>
+}
+else
+{
+    <div class="section-banner">
+        <h2>🎯 HOTSALE GIẢM ĐẾN 50%</h2>
+    </div>
+}
+
+@if (Model.TotalCount > 0)
+{
+    <div class="search-info" style="display: none;">
+        Hiển thị <strong>@((Model.Page - 1) * Model.PageSize + 1)</strong> đến <strong>@(Math.Min(Model.Page * Model.PageSize, Model.TotalCount))</strong> trong tổng số <strong>@Model.TotalCount</strong> sản phẩm
+    </div>
+}
+
+@Html.Partial("PVProductList", Model)
+
+@* Pagination *@
+@if (Model.TotalCount > 0 && Model.TotalPages > 1)
+{
+    <style>
+        .home-pagination {
+            margin-top: 32px;
+            text-align: center;
+        }
+        .home-pagination .pagination {
+            display: inline-flex;
+            gap: 8px;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .home-pagination .pagination li {
+            display: inline-block;
+        }
+        .home-pagination .pagination li a,
+        .home-pagination .pagination li span {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #374151;
+            background: white;
+            border: 1px solid #E5E7EB;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        .home-pagination .pagination li.active a {
+            background: #ffd500;
+            color: #000;
+            border-color: transparent;
+        }
+        .home-pagination .pagination li:not(.disabled):not(.active) a:hover {
+            background: #F9FAFB;
+            border-color: #ffd500;
+            transform: translateY(-2px);
+        }
+        .home-pagination .pagination li.disabled span {
+            color: #9CA3AF;
+            cursor: not-allowed;
+        }
+    </style>
+
+    <div class="home-pagination">
+        <ul class="pagination">
+            @* Previous button *@
+            <li class="@(Model.Page == 1 ? "disabled" : "")">
+                @if (Model.Page > 1)
+                {
+                    <a href="@Url.Action("Index", "Home", new { search = Model.SearchTerm, page = Model.Page - 1 })">« Trước</a>
+                }
+                else
+                {
+                    <span>« Trước</span>
+                }
+            </li>
+
+            @* Page numbers *@
+            @{
+                int startPage = Math.Max(1, Model.Page - 2);
+                int endPage = Math.Min(Model.TotalPages, Model.Page + 2);
+            }
+
+            @if (startPage > 1)
+            {
+                <li><a href="@Url.Action("Index", "Home", new { search = Model.SearchTerm, page = 1 })">1</a></li>
+                if (startPage > 2)
+                {
+                    <li class="disabled"><span>...</span></li>
+                }
+            }
+
+            @for (int i = startPage; i <= endPage; i++)
+            {
+                <li class="@(i == Model.Page ? "active" : "")">
+                    <a href="@Url.Action("Index", "Home", new { search = Model.SearchTerm, page = i })">@i</a>
+                </li>
+            }
+
+            @if (endPage < Model.TotalPages)
+            {
+                if (endPage < Model.TotalPages - 1)
+                {
+                    <li class="disabled"><span>...</span></li>
+                }
+                <li><a href="@Url.Action("Index", "Home", new { search = Model.SearchTerm, page = Model.TotalPages })">@Model.TotalPages</a></li>
+            }
+
+            @* Next button *@
+            <li class="@(Model.Page == Model.TotalPages ? "disabled" : "")">
+                @if (Model.Page < Model.TotalPages)
+                {
+                    <a href="@Url.Action("Index", "Home", new { search = Model.SearchTerm, page = Model.Page + 1 })">Sau »</a>
+                }
+                else
+                {
+                    <span>Sau »</span>
+                }
+            </li>
+        </ul>
+    </div>
+}
+
+@section scripts {
+    <script>
+        // Auto-play carousel
+        $(document).ready(function () {
+            $('#bannerCarousel').carousel({
+                interval: 5000
+            });
+            $('#featuredProductsCarousel').carousel({
+                interval: 4000
+            });
+        });
+    </script>
+}

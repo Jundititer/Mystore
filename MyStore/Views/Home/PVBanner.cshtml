@@ -1,0 +1,150 @@
+﻿@* Hero Banner Carousel - Premium Modern Design *@
+<style>
+    .hero-banner {
+        width: 100%;
+        height: 450px;
+        margin-bottom: 40px;
+        border-radius: 20px;
+        overflow: hidden;
+        position: relative;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        animation: fadeInDown 0.8s ease-out;
+    }
+    @@media (max-width: 768px) {
+        .hero-banner {
+            height: 280px;
+            border-radius: 16px;
+        }
+    }
+    .hero-banner .carousel-inner {
+        height: 100%;
+    }
+    .hero-banner .carousel-inner .item {
+        height: 100%;
+    }
+    .hero-banner .carousel-inner .item > div {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0;
+        position: relative;
+        overflow: hidden;
+    }
+    .hero-banner .carousel-inner .item > div::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at 30% 50%, rgba(0,0,0,0.1) 0%, transparent 50%);
+        pointer-events: none;
+    }
+    .hero-banner .carousel-control {
+        width: 56px;
+        height: 56px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 50%;
+        opacity: 0.9;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    .hero-banner .carousel-control:hover {
+        opacity: 1;
+        transform: translateY(-50%) scale(1.1);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+    }
+    .hero-banner .carousel-control .glyphicon {
+        color: #333;
+        font-size: 22px;
+        transition: transform 0.3s ease;
+    }
+    .hero-banner .carousel-control:hover .glyphicon {
+        transform: scale(1.2);
+    }
+    .hero-banner .carousel-indicators {
+        bottom: 24px;
+    }
+    .hero-banner .carousel-indicators li {
+        width: 20px;
+        height: 6px;
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.6);
+        border: none;
+        margin: 0 6px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    .hero-banner .carousel-indicators li:hover {
+        background: rgba(255, 255, 255, 0.8);
+        transform: scaleY(1.5);
+    }
+    .hero-banner .carousel-indicators .active {
+        background: linear-gradient(90deg, #ffd500, #D70018);
+        width: 32px;
+        box-shadow: 0 2px 8px rgba(255, 213, 0, 0.4);
+    }
+    .hero-banner h1 {
+        animation: fadeInUp 0.8s ease-out 0.2s both;
+    }
+    .hero-banner p {
+        animation: fadeInUp 0.8s ease-out 0.4s both;
+    }
+    .hero-banner a {
+        animation: fadeInUp 0.8s ease-out 0.6s both;
+    }
+</style>
+
+<div id="bannerCarousel" class="carousel slide hero-banner" data-ride="carousel">
+    <!-- Indicators -->
+    <ol class="carousel-indicators">
+        <li data-target="#bannerCarousel" data-slide-to="0" class="active"></li>
+        <li data-target="#bannerCarousel" data-slide-to="1"></li>
+        <li data-target="#bannerCarousel" data-slide-to="2"></li>
+    </ol>
+
+    <!-- Wrapper for slides -->
+    <div class="carousel-inner" role="listbox">
+        <div class="item active">
+            <div style="background: linear-gradient(135deg, #D70018 0%, #ff4757 100%); color: white;">
+                <div class="container text-center" style="padding: 60px 20px;">
+                    <h1 style="font-size: 56px; margin-bottom: 24px; font-weight: 800; text-shadow: 0 2px 10px rgba(0,0,0,0.2);">KHUYẾN MÃI ĐẶC BIỆT</h1>
+                    <p style="font-size: 26px; margin-bottom: 36px; text-shadow: 0 1px 5px rgba(0,0,0,0.2);">Giảm đến 50% cho tất cả sản phẩm</p>
+                    <a href="#" class="btn-modern btn-primary btn-lg" style="text-decoration: none; box-shadow: 0 10px 25px -5px rgba(255, 213, 0, 0.4);">MUA NGAY</a>
+                </div>
+            </div>
+        </div>
+        <div class="item">
+            <div style="background: linear-gradient(135deg, #1A94FF 0%, #3b82f6 100%); color: white;">
+                <div class="container text-center" style="padding: 60px 20px;">
+                    <h1 style="font-size: 56px; margin-bottom: 24px; font-weight: 800; text-shadow: 0 2px 10px rgba(0,0,0,0.2);">SẢN PHẨM MỚI</h1>
+                    <p style="font-size: 26px; margin-bottom: 36px; text-shadow: 0 1px 5px rgba(0,0,0,0.2);">Khám phá những sản phẩm mới nhất</p>
+                    <a href="#" class="btn-modern btn-primary btn-lg" style="text-decoration: none; box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.4);">XEM NGAY</a>
+                </div>
+            </div>
+        </div>
+        <div class="item">
+            <div style="background: linear-gradient(135deg, #FC7600 0%, #ff6b35 100%); color: white;">
+                <div class="container text-center" style="padding: 60px 20px;">
+                    <h1 style="font-size: 56px; margin-bottom: 24px; font-weight: 800; text-shadow: 0 2px 10px rgba(0,0,0,0.2);">FLASH SALE</h1>
+                    <p style="font-size: 26px; margin-bottom: 36px; text-shadow: 0 1px 5px rgba(0,0,0,0.2);">Giảm giá sốc - Chỉ trong hôm nay</p>
+                    <a href="#" class="btn-modern btn-primary btn-lg" style="text-decoration: none; box-shadow: 0 10px 25px -5px rgba(252, 118, 0, 0.4);">MUA NGAY</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Left and right controls -->
+    <a class="left carousel-control" href="#bannerCarousel" role="button" data-slide="prev">
+        <span class="glyphicon glyphicon-chevron-left" aria-hidden="true"></span>
+        <span class="sr-only">Previous</span>
+    </a>
+    <a class="right carousel-control" href="#bannerCarousel" role="button" data-slide="next">
+        <span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
+        <span class="sr-only">Next</span>
+    </a>
+</div>
+

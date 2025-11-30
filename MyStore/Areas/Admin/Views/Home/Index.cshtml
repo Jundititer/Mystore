@@ -1,0 +1,409 @@
+@model MyStore.Models.ProductStatisticsViewModel
+
+@{
+    ViewBag.Title = "Admin Dashboard";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="jumbotron" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px;">
+    <h1 class="display-4" style="color: white;">MyStore Administration</h1>
+    <p class="lead" style="color: white;">Welcome to the store management system</p>
+    <hr class="my-4" style="border-color: rgba(255,255,255,0.3);">
+    <p style="color: white; font-size: 18px;">
+        <strong>Total Products:</strong> @Model.TotalProducts | 
+        <strong>Total Categories:</strong> @Model.CategoryStatistics.Count
+    </p>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Category Management</h3>
+            </div>
+            <div class="panel-body">
+                <p>Manage product categories</p>
+                @Html.ActionLink("Manage Categories", "Index", "Categories", null, new { @class = "btn btn-primary" })
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="panel panel-success">
+            <div class="panel-heading">
+                <h3 class="panel-title">Product Management</h3>
+            </div>
+            <div class="panel-body">
+                <p>Manage products in the store</p>
+                @Html.ActionLink("Manage Products", "Index", "Products", null, new { @class = "btn btn-success" })
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <h3 class="panel-title">Customer Management</h3>
+            </div>
+            <div class="panel-body">
+                <p>Manage customer information</p>
+                @Html.ActionLink("Manage Customers", "Index", "Customers", null, new { @class = "btn btn-info" })
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row" style="margin-top: 20px;">
+    <div class="col-md-4">
+        <div class="panel panel-warning">
+            <div class="panel-heading">
+                <h3 class="panel-title">Order Management</h3>
+            </div>
+            <div class="panel-body">
+                <p>Manage customer orders</p>
+                @Html.ActionLink("Manage Orders", "Index", "Orders", null, new { @class = "btn btn-warning" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h3 class="panel-title">Back to Home</h3>
+            </div>
+            <div class="panel-body">
+                <p>Return to the website home page</p>
+                @Html.ActionLink("Go to Home", "Index", "Home", new { area = "" }, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- <div class="panel panel-danger">
+            <div class="panel-heading">
+                <h3 class="panel-title">User Management</h3>
+            </div>
+            <div class="panel-body">
+                <p>Manage user accounts</p>
+                @Html.ActionLink("Manage Users", "Index", "Users", null, new { @class = "btn btn-danger" })
+            </div>
+        </div> -->
+    </div>
+
+    
+</div>
+
+<style>
+    .panel {
+        margin-bottom: 20px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        box-shadow: 0 1px 1px rgba(0,0,0,.05);
+    }
+    .panel-heading {
+        padding: 10px 15px;
+        background-color: #f5f5f5;
+        border-bottom: 1px solid #ddd;
+        border-top-left-radius: 3px;
+        border-top-right-radius: 3px;
+    }
+    .panel-title {
+        margin-top: 0;
+        margin-bottom: 0;
+        font-size: 16px;
+        font-weight: bold;
+    }
+    .panel-body {
+        padding: 15px;
+    }
+    .panel-primary .panel-heading {
+        background-color: #337ab7;
+        color: #fff;
+    }
+    .panel-success .panel-heading {
+        background-color: #5cb85c;
+        color: #fff;
+    }
+    .panel-info .panel-heading {
+        background-color: #5bc0de;
+        color: #fff;
+    }
+    .panel-warning .panel-heading {
+        background-color: #f0ad4e;
+        color: #fff;
+    }
+    .panel-danger .panel-heading {
+        background-color: #d9534f;
+        color: #fff;
+    }
+</style>
+
+@* Statistics Section *@
+<div class="row" style="margin-top: 30px;">
+    <div class="col-md-7">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">
+                    <i class="glyphicon glyphicon-stats"></i> Product Statistics by Category
+                </h3>
+            </div>
+            <div class="panel-body">
+                @if (Model.CategoryStatistics != null && Model.CategoryStatistics.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped table-hover">
+                            <thead>
+                                <tr style="background-color: #f5f5f5;">
+                                    <th style="text-align: center;">Category</th>
+                                    <th style="text-align: center;">Quantity</th>
+                                    <th style="text-align: center;">Highest Price</th>
+                                    <th style="text-align: center;">Lowest Price</th>
+                                    <th style="text-align: center;">Average Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var stat in Model.CategoryStatistics)
+                                {
+                                    <tr>
+                                        <td><strong>@stat.CategoryName</strong></td>
+                                        <td style="text-align: center;">
+                                            <span class="badge badge-info" style="font-size: 14px; padding: 5px 10px;">@stat.Quantity</span>
+                                        </td>
+                                        <td style="text-align: right;">
+                                            @{
+                                                string highestPrice = "";
+                                                if (stat.HighestPrice.HasValue)
+                                                {
+                                                    decimal hp = stat.HighestPrice.Value;
+                                                    if (hp % 1 == 0)
+                                                    {
+                                                        highestPrice = ((long)hp).ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                                                    }
+                                                    else
+                                                    {
+                                                        highestPrice = hp.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                                                        highestPrice = highestPrice.TrimEnd('0').TrimEnd(',');
+                                                    }
+                                                }
+                                            }
+                                            <span class="text-success">@highestPrice</span>
+                                        </td>
+                                        <td style="text-align: right;">
+                                            @{
+                                                string lowestPrice = "";
+                                                if (stat.LowestPrice.HasValue)
+                                                {
+                                                    decimal lp = stat.LowestPrice.Value;
+                                                    if (lp % 1 == 0)
+                                                    {
+                                                        lowestPrice = ((long)lp).ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                                                    }
+                                                    else
+                                                    {
+                                                        lowestPrice = lp.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                                                        lowestPrice = lowestPrice.TrimEnd('0').TrimEnd(',');
+                                                    }
+                                                }
+                                            }
+                                            <span class="text-danger">@lowestPrice</span>
+                                        </td>
+                                        <td style="text-align: right;">
+                                            @{
+                                                string avgPrice = "";
+                                                if (stat.AveragePrice.HasValue)
+                                                {
+                                                    decimal avg = stat.AveragePrice.Value;
+                                                    if (avg % 1 == 0)
+                                                    {
+                                                        avgPrice = ((long)avg).ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                                                    }
+                                                    else
+                                                    {
+                                                        avgPrice = avg.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                                                        avgPrice = avgPrice.TrimEnd('0').TrimEnd(',');
+                                                    }
+                                                }
+                                            }
+                                            <strong class="text-primary">@avgPrice</strong>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info">
+                        <strong>No data available.</strong> Please add products to see statistics.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="panel panel-success">
+            <div class="panel-heading">
+                <h3 class="panel-title">
+                    <i class="glyphicon glyphicon-signal"></i> Product Distribution Chart
+                </h3>
+            </div>
+            <div class="panel-body">
+                @if (Model.CategoryStatistics != null && Model.CategoryStatistics.Any())
+                {
+                    <div id="piechart" style="width: 100%; height: 400px;"></div>
+                }
+                else
+                {
+                    <div class="alert alert-info">
+                        <strong>No data available.</strong> Please add products to see the chart.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Management Panels *@
+<!-- <div class="row" style="margin-top: 20px;">
+    <div class="col-md-4">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Category Management</h3>
+            </div>
+            <div class="panel-body">
+                <p>Manage product categories</p>
+                @Html.ActionLink("Manage Categories", "Index", "Categories", null, new { @class = "btn btn-primary" })
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="panel panel-success">
+            <div class="panel-heading">
+                <h3 class="panel-title">Product Management</h3>
+            </div>
+            <div class="panel-body">
+                <p>Manage products in the store</p>
+                @Html.ActionLink("Manage Products", "Index", "Products", null, new { @class = "btn btn-success" })
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <h3 class="panel-title">Customer Management</h3>
+            </div>
+            <div class="panel-body">
+                <p>Manage customer information</p>
+                @Html.ActionLink("Manage Customers", "Index", "Customers", null, new { @class = "btn btn-info" })
+            </div>
+        </div>
+    </div>
+</div> -->
+
+<!-- <div class="row" style="margin-top: 20px;">
+    <div class="col-md-4">
+        <div class="panel panel-warning">
+            <div class="panel-heading">
+                <h3 class="panel-title">Order Management</h3>
+            </div>
+            <div class="panel-body">
+                <p>Manage customer orders</p>
+                @Html.ActionLink("Manage Orders", "Index", "Orders", null, new { @class = "btn btn-warning" })
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="panel panel-danger">
+            <div class="panel-heading">
+                <h3 class="panel-title">User Management</h3>
+            </div>
+            <div class="panel-body">
+                <p>Manage user accounts</p>
+                @Html.ActionLink("Manage Users", "Index", "Users", null, new { @class = "btn btn-danger" })
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h3 class="panel-title">Back to Home</h3>
+            </div>
+            <div class="panel-body">
+                <p>Return to the website home page</p>
+                @Html.ActionLink("Go to Home", "Index", "Home", new { area = "" }, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+</div> -->
+
+@section scripts {
+    @if (Model.CategoryStatistics != null && Model.CategoryStatistics.Any())
+    {
+        <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+        <script type="text/javascript">
+            google.charts.load('current', { 'packages': ['corechart'] });
+            google.charts.setOnLoadCallback(drawChart);
+
+            function drawChart() {
+                var data = new google.visualization.DataTable();
+                data.addColumn('string', 'Category');
+                data.addColumn('number', 'Quantity');
+
+                var chartData = [
+                    @foreach (var stat in Model.CategoryStatistics)
+                    {
+                        <text>['@Html.Raw(stat.CategoryName)', @stat.Quantity],</text>
+                    }
+                ];
+
+                data.addRows(chartData);
+
+                var options = {
+                    title: 'Product Distribution by Category',
+                    titleTextStyle: {
+                        fontSize: 16,
+                        bold: true
+                    },
+                    is3D: false,
+                    pieHole: 0.4,
+                    legend: {
+                        position: 'right',
+                        alignment: 'center'
+                    },
+                    colors: ['#3366CC', '#DC3912', '#FF9900', '#109618', '#990099', '#3B3EAC', '#0099C6', '#DD4477', '#66AA00', '#B82E2E', '#316395', '#994499', '#22AA99', '#AAAA11', '#6633CC', '#E67300', '#8B0707', '#329262', '#5574A6', '#3B3EAC'],
+                    chartArea: {
+                        left: 20,
+                        top: 50,
+                        width: '70%',
+                        height: '75%'
+                    },
+                    fontSize: 12,
+                    pieSliceText: 'percentage',
+                    pieSliceTextStyle: {
+                        color: 'white',
+                        fontSize: 12
+                    }
+                };
+
+                var chart = new google.visualization.PieChart(document.getElementById('piechart'));
+                chart.draw(data, options);
+            }
+
+            // Redraw chart on window resize
+            if (typeof jQuery !== 'undefined') {
+                jQuery(window).resize(function () {
+                    drawChart();
+                });
+            } else {
+                window.addEventListener('resize', function () {
+                    drawChart();
+                });
+            }
+        </script>
+    }
+}
+

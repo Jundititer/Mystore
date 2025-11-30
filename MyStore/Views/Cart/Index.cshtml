@@ -1,0 +1,1257 @@
+﻿@model MyStore.Models.CartViewModel
+
+@{
+    ViewBag.Title = "Giỏ hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<style>
+    .cart-page-title {
+        font-size: 36px;
+        font-weight: 800;
+        color: #111827;
+        margin-bottom: 32px;
+        animation: fadeInDown 0.6s ease-out;
+        line-height: 1.2;
+    }
+
+    @@media (max-width: 768px) {
+        .cart-page-title {
+            font-size: 28px;
+            margin-bottom: 24px;
+        }
+    }
+
+    .cart-container {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .cart-items-section {
+        margin-bottom: 32px;
+    }
+
+    .category-header {
+        background: linear-gradient(135deg, #3b82f6 0%, #1A94FF 100%);
+        color: white;
+        padding: 16px 24px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2);
+    }
+
+        .category-header h4 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+    .select-all-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .select-all-wrapper label {
+            margin: 0;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+    .cart-item-card {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border: 2px solid #E5E7EB;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        animation: fadeInUp 0.5s ease-out;
+        animation-fill-mode: both;
+    }
+
+        .cart-item-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .cart-item-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .cart-item-card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .cart-item-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-color: #ffd500;
+        }
+
+    .cart-item-content {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+    }
+
+    .cart-item-checkbox {
+        width: 24px;
+        height: 24px;
+        cursor: pointer;
+        accent-color: #ffd500;
+    }
+
+    .cart-item-image {
+        width: 120px;
+        height: 120px;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #F9FAFB;
+        flex-shrink: 0;
+    }
+
+        .cart-item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+
+    .cart-item-card:hover .cart-item-image img {
+        transform: scale(1.1);
+    }
+
+    .cart-item-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .cart-item-name {
+        font-size: 18px;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 8px;
+        line-height: 1.4;
+    }
+
+    .cart-item-price {
+        font-size: 16px;
+        color: #6B7280;
+        margin-bottom: 12px;
+    }
+
+    .cart-item-price-value {
+        color: #D70018;
+        font-weight: 600;
+    }
+
+    .cart-item-controls {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .quantity-control-wrapper {
+        display: flex;
+        align-items: center;
+        border: 2px solid #E5E7EB;
+        border-radius: 12px;
+        overflow: hidden;
+        background: white;
+    }
+
+    .quantity-btn-cart {
+        width: 40px;
+        height: 40px;
+        border: none;
+        background: #F9FAFB;
+        color: #374151;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .quantity-btn-cart:hover {
+            background: #E5E7EB;
+            color: #111827;
+        }
+
+    .quantity-input-cart {
+        width: 60px;
+        height: 40px;
+        border: none;
+        text-align: center;
+        font-size: 16px;
+        font-weight: 600;
+        color: #111827;
+        outline: none;
+    }
+
+    .cart-item-subtotal {
+        font-size: 20px;
+        font-weight: 700;
+        color: #D70018;
+        min-width: 150px;
+        text-align: right;
+    }
+
+    .remove-item-btn {
+        padding: 8px 16px;
+        background: linear-gradient(135deg, #D70018 0%, #b30014 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .remove-item-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(215, 0, 24, 0.3);
+        }
+
+    .checkout-summary {
+        background: white;
+        border-radius: 20px;
+        padding: 32px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        border: 2px solid #E5E7EB;
+        position: sticky;
+        top: 100px;
+        animation: fadeInUp 0.6s ease-out 0.3s both;
+    }
+
+        .checkout-summary h3 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #E5E7EB;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid #E5E7EB;
+    }
+
+    .summary-item-label {
+        font-size: 16px;
+        color: #6B7280;
+    }
+
+    .summary-item-value {
+        font-size: 18px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .summary-total {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 2px solid #E5E7EB;
+    }
+
+    .summary-total-label {
+        font-size: 20px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .summary-total-value {
+        font-size: 32px;
+        font-weight: 800;
+        color: #D70018;
+    }
+
+    .checkout-btn {
+        width: 100%;
+        padding: 16px;
+        font-size: 18px;
+        font-weight: 700;
+        border-radius: 12px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        margin-top: 24px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .checkout-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .checkout-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+    .checkout-btn-primary {
+        background: #ffd500;
+        color: #000;
+    }
+
+        .checkout-btn-primary:hover {
+            background: #e6c000;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(255, 213, 0, 0.4);
+        }
+
+    .clear-cart-btn {
+        width: 100%;
+        padding: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        border-radius: 8px;
+        border: 2px solid #E5E7EB;
+        background: white;
+        color: #D70018;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 12px;
+    }
+
+        .clear-cart-btn:hover {
+            background: #FEE2E2;
+            border-color: #D70018;
+            transform: translateY(-2px);
+        }
+
+    .empty-cart {
+        text-align: center;
+        padding: 80px 20px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .empty-cart-icon {
+        font-size: 80px;
+        color: #D1D5DB;
+        margin-bottom: 24px;
+    }
+
+    .empty-cart h3 {
+        font-size: 24px;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 12px;
+    }
+
+    .empty-cart p {
+        font-size: 16px;
+        color: #6B7280;
+        margin-bottom: 32px;
+    }
+
+    .continue-shopping-btn {
+        display: inline-block;
+        padding: 12px 32px;
+        background: linear-gradient(135deg, #3b82f6 0%, #1A94FF 100%);
+        color: white;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2);
+    }
+
+        .continue-shopping-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3);
+            color: white;
+            text-decoration: none;
+        }
+
+    @@media (max-width: 768px) {
+        .cart-item-content {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .cart-item-image {
+            width: 100%;
+            height: 200px;
+        }
+
+        .cart-item-controls {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .checkout-summary {
+            position: static;
+            margin-top: 32px;
+        }
+    }
+</style>
+
+<div class="cart-container">
+    <h1 class="cart-page-title">🛒 Giỏ hàng của bạn</h1>
+
+    @if (Model != null && Model.CartItems != null && Model.CartItems.Any())
+    {
+        <div class="row">
+            @* Cart Items Section *@
+            <div class="col-md-8">
+                <div class="cart-items-section">
+                    @{
+                        var itemsByCategory = Model.CartItems.GroupBy(item => new { item.CategoryID, item.CategoryName })
+                            .OrderBy(g => g.Key.CategoryName)
+                            .ToList();
+                        var isFirstCategory = true;
+                        var currentCategoryId = 0;
+                    }
+
+                    @foreach (var categoryGroup in itemsByCategory)
+                    {
+                        if (currentCategoryId != categoryGroup.Key.CategoryID)
+                        {
+                            currentCategoryId = categoryGroup.Key.CategoryID;
+                            <div class="category-header" data-category-id="@categoryGroup.Key.CategoryID">
+                                <h4>
+                                    <span class="glyphicon glyphicon-folder-open"></span>
+                                    @categoryGroup.Key.CategoryName
+                                </h4>
+                                <div class="select-all-wrapper">
+                                    <input type="checkbox" class="select-all-category cart-item-checkbox" data-category-id="@categoryGroup.Key.CategoryID" id="selectAllCategory_@categoryGroup.Key.CategoryID" />
+                                    <label for="selectAllCategory_@categoryGroup.Key.CategoryID">Chọn tất cả trong danh mục</label>
+                                </div>
+                                @if (isFirstCategory)
+                                {
+                                    <div class="select-all-wrapper" style="margin-top: 8px;">
+                                        <input type="checkbox" id="selectAll" class="cart-item-checkbox" />
+                                        <label for="selectAll">Chọn tất cả giỏ hàng</label>
+                                    </div>
+                                    isFirstCategory = false;
+                                }
+                            </div>
+                        }
+
+                        foreach (var item in categoryGroup)
+                        {
+                            <div class="cart-item-card" data-product-id="@item.ProductID" data-category-id="@item.CategoryID">
+                                <div class="cart-item-content">
+                                    <input type="checkbox" class="item-checkbox cart-item-checkbox" data-product-id="@item.ProductID" @(item.IsSelected ? "checked" : "") />
+
+                                    @{
+                                        string imageUrl = "";
+                                        if (!string.IsNullOrEmpty(item.ProductImage))
+                                        {
+                                            imageUrl = item.ProductImage;
+                                            if (imageUrl.StartsWith("~/"))
+                                            {
+                                                imageUrl = Url.Content(imageUrl);
+                                            }
+                                        }
+                                        else
+                                        {
+                                            imageUrl = Url.Content("~/Content/Images/Products/default.png");
+                                        }
+                                    }
+                                    <div class="cart-item-image">
+                                        <img src="@imageUrl" alt="@item.ProductName" />
+                                    </div>
+
+                                    <div class="cart-item-info">
+                                        <div class="cart-item-name">@item.ProductName</div>
+                                        <div class="cart-item-price">
+                                            Giá: <span class="cart-item-price-value" data-price="@item.ProductPrice">
+                                                @{
+                                                    decimal price = item.ProductPrice;
+                                                    string priceDisplay = "";
+                                                    if (price % 1 == 0)
+                                                    {
+                                                        priceDisplay = ((long)price).ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                                                    }
+                                                    else
+                                                    {
+                                                        priceDisplay = price.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                                                        priceDisplay = priceDisplay.TrimEnd('0').TrimEnd(',');
+                                                    }
+                                                }
+                                                @priceDisplay<text>₫</text>
+                                            </span>
+                                        </div>
+
+                                        <div class="cart-item-controls">
+                                            <div class="quantity-control-wrapper">
+                                                <button type="button" class="quantity-btn-cart" onclick="decreaseQuantity(@item.ProductID)">-</button>
+                                                <input type="number" class="quantity-input-cart" data-product-id="@item.ProductID" value="@item.Quantity" min="1" />
+                                                <button type="button" class="quantity-btn-cart" onclick="increaseQuantity(@item.ProductID)">+</button>
+                                            </div>
+
+                                            <div class="cart-item-subtotal" data-subtotal="@item.SubTotal">
+                                                @{
+                                                    decimal subtotal = item.SubTotal;
+                                                    string subtotalDisplay = "";
+                                                    if (subtotal % 1 == 0)
+                                                    {
+                                                        subtotalDisplay = ((long)subtotal).ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                                                    }
+                                                    else
+                                                    {
+                                                        subtotalDisplay = subtotal.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                                                        subtotalDisplay = subtotalDisplay.TrimEnd('0').TrimEnd(',');
+                                                    }
+                                                }
+                                                @subtotalDisplay<text>₫</text>
+                                            </div>
+
+                                            <button type="button" class="remove-item-btn" onclick="removeItem(@item.ProductID)">
+                                                <span class="glyphicon glyphicon-trash"></span>
+                                                Xóa
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <div style="margin-top: 32px;">
+                    @Html.ActionLink("← Tiếp tục mua sắm", "Index", "Home", null, new { @class = "continue-shopping-btn" })
+                </div>
+            </div>
+
+            @* Checkout Summary *@
+            <div class="col-md-4">
+                <div class="checkout-summary">
+                    <h3>
+                        <span class="glyphicon glyphicon-shopping-cart"></span>
+                        Tóm tắt đơn hàng
+                    </h3>
+
+                    <div class="summary-item">
+                        <span class="summary-item-label">Tổng sản phẩm:</span>
+                        <span class="summary-item-value" id="totalItems">@Model.CartItems.Sum(c => c.Quantity)</span>
+                    </div>
+
+                    <div class="summary-item">
+                        <span class="summary-item-label">Đã chọn:</span>
+                        <span class="summary-item-value" id="selectedItems">@Model.CartItems.Where(c => c.IsSelected).Sum(c => c.Quantity)</span>
+                    </div>
+
+                    <div class="summary-item summary-total">
+                        <span class="summary-total-label">Tổng tiền:</span>
+                        <span class="summary-total-value" id="totalAmountValue">
+                            @{
+                                decimal total = Model.CartItems.Where(c => c.IsSelected).Sum(c => c.SubTotal);
+                                string totalDisplay = "";
+                                if (total % 1 == 0)
+                                {
+                                    totalDisplay = ((long)total).ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                                }
+                                else
+                                {
+                                    totalDisplay = total.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                                    totalDisplay = totalDisplay.TrimEnd('0').TrimEnd(',');
+                                }
+                            }
+                            @totalDisplay<text>₫</text>
+                        </span>
+                    </div>
+
+                    <button type="button" class="checkout-btn checkout-btn-primary" onclick="checkout()">
+                        <span class="glyphicon glyphicon-credit-card"></span> Thanh toán
+                    </button>
+
+                    <button type="button" class="clear-cart-btn" onclick="clearCart()">
+                        <span class="glyphicon glyphicon-trash"></span> Xóa toàn bộ giỏ hàng
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="empty-cart">
+            <div class="empty-cart-icon">🛒</div>
+            <h3>Giỏ hàng của bạn đang trống</h3>
+            <p>Hãy thêm một số sản phẩm vào giỏ hàng để tiếp tục mua sắm!</p>
+            @Html.ActionLink("Tiếp tục mua sắm", "Index", "Home", null, new { @class = "continue-shopping-btn" })
+        </div>
+    }
+</div>
+
+@* Related Products Section *@
+@if (Model != null && Model.RelatedProducts != null && Model.RelatedProducts.Any())
+{
+    <style>
+        /* Fix for related products buttons in cart page */
+        .cart-related-products .product-card-modern::after {
+            pointer-events: none;
+        }
+
+        .cart-related-products .product-card-modern .product-info {
+            position: relative;
+            z-index: 10;
+        }
+
+        .cart-related-products .btn-modern,
+        .cart-related-products .add-to-cart-related-btn {
+            position: relative;
+            z-index: 20;
+            pointer-events: auto;
+        }
+    </style>
+    <div class="cart-related-products" style="margin-top: 64px;">
+        <h2 class="section-title-modern">Sản phẩm liên quan</h2>
+        <div class="row">
+            @foreach (var product in Model.RelatedProducts)
+            {
+                <div class="col-md-3 col-sm-6" style="margin-bottom: 30px;">
+                    <div class="product-card-modern">
+                        @{
+                            string imageUrl = "";
+                            if (!string.IsNullOrEmpty(product.ProductImage))
+                            {
+                                imageUrl = product.ProductImage;
+                                if (imageUrl.StartsWith("~/"))
+                                {
+                                    imageUrl = Url.Content(imageUrl);
+                                }
+                            }
+                            else
+                            {
+                                imageUrl = Url.Content("~/Content/Images/Products/default.png");
+                            }
+                        }
+                        <div class="product-image-wrapper">
+                            <img src="@imageUrl" alt="@product.ProductName" />
+                        </div>
+                        <div class="product-info">
+                            <div class="product-name">@product.ProductName</div>
+                            <div class="product-price-wrapper">
+                                <span class="product-price-new">
+                                    @{
+                                        decimal price = product.ProductPrice;
+                                        string priceDisplay = "";
+                                        if (price % 1 == 0)
+                                        {
+                                            priceDisplay = ((long)price).ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                                        }
+                                        else
+                                        {
+                                            priceDisplay = price.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                                            priceDisplay = priceDisplay.TrimEnd('0').TrimEnd(',');
+                                        }
+                                    }
+                                    @priceDisplay<text>₫</text>
+                                </span>
+                            </div>
+                            <div style="margin-top: 12px; display: flex; gap: 8px; position: relative; z-index: 20;">
+                                @Html.ActionLink("Chi tiết", "Details", "Products", new { id = product.ProductID }, new { @class = "btn-modern btn-outline btn-sm", style = "flex: 1; position: relative; z-index: 20;" })
+                                <button type="button" class="btn-modern btn-primary btn-sm add-to-cart-related-btn" data-product-id="@product.ProductID" style="flex: 1; position: relative; z-index: 20;">
+                                    <span class="glyphicon glyphicon-shopping-cart"></span> Thêm
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<style>
+    .section-title-modern {
+        font-size: 28px;
+        font-weight: 800;
+        color: #111827;
+        margin-bottom: 32px;
+        text-align: center;
+        position: relative;
+        padding-bottom: 16px;
+    }
+
+        .section-title-modern::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, #ffd500, #D70018);
+            border-radius: 2px;
+        }
+    /* Toast Notification Styles */
+    .toast-notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        min-width: 300px;
+        max-width: 400px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        z-index: 10000;
+        animation: slideInRight 0.3s ease-out;
+        border-left: 4px solid #5cb85c;
+    }
+
+        .toast-notification.error {
+            border-left-color: #d9534f;
+        }
+
+        .toast-notification .toast-header {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+            .toast-notification .toast-header .toast-title {
+                font-weight: bold;
+                color: #333;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+                .toast-notification .toast-header .toast-title i {
+                    font-size: 20px;
+                    color: #5cb85c;
+                }
+
+        .toast-notification.error .toast-header .toast-title i {
+            color: #d9534f;
+        }
+
+        .toast-notification .toast-header .toast-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #999;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            line-height: 24px;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+            .toast-notification .toast-header .toast-close:hover {
+                color: #333;
+                transform: scale(1.2);
+            }
+
+        .toast-notification .toast-body {
+            padding: 15px 20px;
+            color: #333;
+        }
+
+    @@keyframes slideInRight {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    @@keyframes slideOutRight {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        to {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+    }
+
+    .toast-notification.hiding {
+        animation: slideOutRight 0.3s ease-out forwards;
+    }
+</style>
+
+@section scripts {
+    <script>
+        function showToast(message, isError) {
+            jQuery('.toast-notification').remove();
+            var toastClass = isError ? 'toast-notification error' : 'toast-notification';
+            var iconClass = isError ? 'glyphicon-remove-circle' : 'glyphicon-ok-circle';
+            var title = isError ? 'Lỗi' : 'Thành công';
+            var toastHtml = '<div class="' + toastClass + '">' +
+                '<div class="toast-header">' +
+                '<div class="toast-title">' +
+                '<i class="glyphicon ' + iconClass + '"></i>' +
+                '<span>' + title + '</span>' +
+                '</div>' +
+                '<button type="button" class="toast-close" onclick="jQuery(this).closest(\'.toast-notification\').remove()">&times;</button>' +
+                '</div>' +
+                '<div class="toast-body">' + message + '</div>' +
+                '</div>';
+            jQuery('body').append(toastHtml);
+            setTimeout(function() {
+                var $toast = jQuery('.toast-notification');
+                $toast.addClass('hiding');
+                setTimeout(function() {
+                    $toast.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        function formatPrice(price) {
+            var num = parseFloat(price);
+            if (isNaN(num)) return "0";
+            if (num % 1 === 0) {
+                return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            } else {
+                var formatted = num.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+                formatted = formatted.replace(/\.?0+$/, '');
+                return formatted.replace(/\./g, ',');
+            }
+        }
+
+        function updateItemSubtotal(productId, quantity, price) {
+            var subtotal = price * quantity;
+            var formattedSubtotal = formatPrice(subtotal) + '₫';
+            $('.cart-item-card[data-product-id="' + productId + '"] .cart-item-subtotal')
+                .html(formattedSubtotal)
+                .attr('data-subtotal', subtotal);
+            updateTotals();
+        }
+
+        function updateTotals() {
+            var totalItems = 0;
+            var selectedItems = 0;
+            var totalAmount = 0;
+
+            // Calculate for checked items
+            $('.item-checkbox:checked').each(function() {
+                var productId = $(this).data('product-id');
+                var card = $('.cart-item-card[data-product-id="' + productId + '"]');
+
+                // Get quantity - use direct selector with data-product-id
+                var quantityInput = $('.quantity-input-cart[data-product-id="' + productId + '"]');
+                var quantity = parseInt(quantityInput.val()) || 1;
+
+                // Get price from data-price attribute
+                var priceElement = card.find('.cart-item-price-value');
+                var price = parseFloat(priceElement.attr('data-price')) || 0;
+
+                // Fallback: calculate price from subtotal if data-price is missing
+                if (price === 0 && quantity > 0) {
+                    var subtotalElement = card.find('.cart-item-subtotal');
+                    var subtotal = parseFloat(subtotalElement.attr('data-subtotal')) || 0;
+                    if (subtotal > 0) {
+                        price = subtotal / quantity;
+                    }
+                }
+
+                totalItems += quantity;
+                selectedItems += quantity;
+                totalAmount += price * quantity;
+            });
+
+            // Calculate total items (including unchecked)
+            $('.item-checkbox:not(:checked)').each(function() {
+                var productId = $(this).data('product-id');
+                var quantityInput = $('.quantity-input-cart[data-product-id="' + productId + '"]');
+                var quantity = parseInt(quantityInput.val()) || 1;
+                totalItems += quantity;
+            });
+
+            $('#totalItems').text(totalItems);
+            $('#selectedItems').text(selectedItems);
+            $('#totalAmountValue').html(formatPrice(totalAmount) + '<text>₫</text>');
+        }
+
+        // Chọn tất cả giỏ hàng
+        $('#selectAll').on('change', function() {
+            var isChecked = $(this).prop('checked');
+            $('.item-checkbox').prop('checked', isChecked);
+
+            // Update all category select-all checkboxes
+            $('.select-all-category').prop('checked', isChecked);
+
+            // Update all selections via AJAX and wait for all to complete
+            var promises = [];
+            $('.item-checkbox').each(function() {
+                var productId = $(this).data('product-id');
+                var promise = $.ajax({
+                    url: '@Url.Action("UpdateSelection", "Cart")',
+                    type: 'POST',
+                    data: {
+                        productId: productId,
+                        isSelected: isChecked
+                    }
+                });
+                promises.push(promise);
+            });
+
+            // Wait for all AJAX calls to complete, then update totals
+            $.when.apply($, promises).done(function() {
+                updateTotals();
+            });
+        });
+
+        // Chọn tất cả trong category
+        $(document).on('change', '.select-all-category', function() {
+            var categoryId = $(this).data('category-id');
+            var isChecked = $(this).prop('checked');
+
+            // Chọn/bỏ chọn tất cả sản phẩm trong category này
+            var promises = [];
+            $('.cart-item-card[data-category-id="' + categoryId + '"]').each(function() {
+                var productId = $(this).data('product-id');
+                var checkbox = $('.item-checkbox[data-product-id="' + productId + '"]');
+                checkbox.prop('checked', isChecked);
+
+                // Add AJAX promise
+                var promise = $.ajax({
+                    url: '@Url.Action("UpdateSelection", "Cart")',
+                    type: 'POST',
+                    data: {
+                        productId: productId,
+                        isSelected: isChecked
+                    }
+                });
+                promises.push(promise);
+            });
+
+            // Wait for all AJAX calls to complete, then update totals
+            $.when.apply($, promises).done(function() {
+                // Cập nhật trạng thái "chọn tất cả giỏ hàng"
+                updateSelectAllStatus();
+                updateTotals();
+            });
+        });
+
+        // Xử lý khi chọn/bỏ chọn từng item
+        $('.item-checkbox').on('change', function() {
+            var productId = $(this).data('product-id');
+            var isSelected = $(this).prop('checked');
+            var categoryId = $('.cart-item-card[data-product-id="' + productId + '"]').data('category-id');
+
+            updateSelection(productId, isSelected);
+            updateTotals();
+
+            // Cập nhật trạng thái "chọn tất cả category"
+            updateCategorySelectAllStatus(categoryId);
+
+            // Cập nhật trạng thái "chọn tất cả giỏ hàng"
+            updateSelectAllStatus();
+        });
+
+        // Hàm cập nhật trạng thái "chọn tất cả category"
+        function updateCategorySelectAllStatus(categoryId) {
+            var categoryItems = $('.cart-item-card[data-category-id="' + categoryId + '"]');
+            var categoryCheckboxes = categoryItems.find('.item-checkbox');
+            var checkedCount = categoryCheckboxes.filter(':checked').length;
+            var totalCount = categoryCheckboxes.length;
+
+            var categorySelectAll = $('.select-all-category[data-category-id="' + categoryId + '"]');
+            if (checkedCount === totalCount && totalCount > 0) {
+                categorySelectAll.prop('checked', true);
+            } else {
+                categorySelectAll.prop('checked', false);
+            }
+        }
+
+        // Hàm cập nhật trạng thái "chọn tất cả giỏ hàng"
+        function updateSelectAllStatus() {
+            var allChecked = $('.item-checkbox:checked').length === $('.item-checkbox').length && $('.item-checkbox').length > 0;
+            $('#selectAll').prop('checked', allChecked);
+        }
+
+        // Khởi tạo trạng thái checkbox khi trang load
+        $(document).ready(function() {
+            // Cập nhật trạng thái "chọn tất cả category" cho mỗi category
+            $('.select-all-category').each(function() {
+                var categoryId = $(this).data('category-id');
+                updateCategorySelectAllStatus(categoryId);
+            });
+
+            // Cập nhật trạng thái "chọn tất cả giỏ hàng"
+            updateSelectAllStatus();
+        });
+
+        function updateSelection(productId, isSelected) {
+            $.ajax({
+                url: '@Url.Action("UpdateSelection", "Cart")',
+                type: 'POST',
+                data: {
+                    productId: productId,
+                    isSelected: isSelected
+                },
+                success: function(response) {
+                    if (response.success) {
+                        $('#totalAmountValue').html(formatPrice(response.selectedTotal) + '<text>₫</text>');
+                    }
+                }
+            });
+        }
+
+        function increaseQuantity(productId) {
+            var input = $('.quantity-input-cart[data-product-id="' + productId + '"]');
+            var current = parseInt(input.val()) || 1;
+            input.val(current + 1).trigger('change');
+        }
+
+        function decreaseQuantity(productId) {
+            var input = $('.quantity-input-cart[data-product-id="' + productId + '"]');
+            var current = parseInt(input.val()) || 1;
+            if (current > 1) {
+                input.val(current - 1).trigger('change');
+            }
+        }
+
+        $('.quantity-input-cart').on('change', function() {
+            var productId = $(this).data('product-id');
+            var quantity = parseInt($(this).val()) || 1;
+            if (quantity < 1) {
+                quantity = 1;
+                $(this).val(1);
+            }
+
+            // Lấy category ID trước khi cập nhật
+            var card = $('.cart-item-card[data-product-id="' + productId + '"]');
+            var categoryId = card.data('category-id');
+            var price = parseFloat(card.find('.cart-item-price-value').attr('data-price')) || 0;
+
+            updateItemSubtotal(productId, quantity, price);
+            $.ajax({
+                url: '@Url.Action("UpdateQuantity", "Cart")',
+                type: 'POST',
+                data: {
+                    productId: productId,
+                    quantity: quantity
+                },
+                success: function(response) {
+                    if (response.success) {
+                        // Nếu quantity = 0, sản phẩm đã bị xóa khỏi cart
+                        if (quantity <= 0 || response.cartCount === 0) {
+                            card.fadeOut(300, function() {
+                                $(this).remove();
+
+                                // Kiểm tra xem category còn sản phẩm nào không
+                                if (categoryId) {
+                                    var remainingItems = $('.cart-item-card[data-category-id="' + categoryId + '"]').length;
+                                    if (remainingItems === 0) {
+                                        // Ẩn category header nếu không còn sản phẩm nào
+                                        $('.category-header[data-category-id="' + categoryId + '"]').fadeOut(300, function() {
+                                            $(this).remove();
+                                        });
+                                    }
+                                }
+
+                                updateTotals();
+
+                                // Nếu không còn sản phẩm nào, reload trang
+                                if ($('.item-checkbox').length === 0) {
+                                    location.reload();
+                                }
+                            });
+                        } else {
+                            updateTotals();
+                        }
+
+                        if (response.cartCount !== undefined) {
+                            updateCartCount(response.cartCount);
+                        }
+                    }
+                }
+            });
+        });
+
+        function removeItem(productId) {
+            if (confirm('Bạn có chắc chắn muốn xóa sản phẩm này khỏi giỏ hàng?')) {
+                // Lấy category ID trước khi xóa
+                var categoryId = $('.cart-item-card[data-product-id="' + productId + '"]').data('category-id');
+
+                $.ajax({
+                    url: '@Url.Action("RemoveItem", "Cart")',
+                    type: 'POST',
+                    data: { productId: productId },
+                    success: function(response) {
+                        if (response.success) {
+                            $('.cart-item-card[data-product-id="' + productId + '"]').fadeOut(300, function() {
+                                $(this).remove();
+
+                                // Kiểm tra xem category còn sản phẩm nào không
+                                if (categoryId) {
+                                    var remainingItems = $('.cart-item-card[data-category-id="' + categoryId + '"]').length;
+                                    if (remainingItems === 0) {
+                                        // Ẩn category header nếu không còn sản phẩm nào
+                                        $('.category-header[data-category-id="' + categoryId + '"]').fadeOut(300, function() {
+                                            $(this).remove();
+                                        });
+                                    }
+                                }
+
+                                updateTotals();
+
+                                // Nếu không còn sản phẩm nào, reload trang
+                                if ($('.item-checkbox').length === 0) {
+                                    location.reload();
+                                }
+                            });
+
+                            if (response.cartCount !== undefined) {
+                                updateCartCount(response.cartCount);
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function clearCart() {
+            if (confirm('Bạn có chắc chắn muốn xóa toàn bộ giỏ hàng?')) {
+                $.ajax({
+                    url: '@Url.Action("ClearCart", "Cart")',
+                    type: 'POST',
+                    success: function(response) {
+                        if (response.success) {
+                            location.reload();
+                        }
+                    }
+                });
+            }
+        }
+
+        function checkout() {
+            var selectedCount = $('.item-checkbox:checked').length;
+            if (selectedCount === 0) {
+                showToast('Vui lòng chọn ít nhất một sản phẩm để thanh toán.', true);
+                return;
+            }
+            $.ajax({
+                url: '@Url.Action("Checkout", "Cart")',
+                type: 'POST',
+                success: function(response) {
+                    if (response.success) {
+                        window.location.href = response.redirectUrl;
+                    } else {
+                        if (response.redirectUrl) {
+                            window.location.href = response.redirectUrl;
+                        } else {
+                            showToast(response.message, true);
+                        }
+                    }
+                }
+            });
+        }
+
+        function addToCartFromRelated(productId) {
+            var $btn = jQuery('.add-to-cart-related-btn[data-product-id="' + productId + '"]');
+            if ($btn.length === 0) {
+                showToast('Không tìm thấy nút thêm vào giỏ hàng.', true);
+                return;
+            }
+            var originalHtml = $btn.html();
+            $btn.prop('disabled', true).html('<span class="glyphicon glyphicon-refresh glyphicon-spin"></span> Đang thêm...');
+            jQuery.ajax({
+                url: '@Url.Action("AddItem", "Cart")',
+                type: 'POST',
+                data: { productId: productId, quantity: 1 },
+                dataType: 'json',
+                success: function(response) {
+                    $btn.prop('disabled', false).html(originalHtml);
+                    if (response && response.success) {
+                        showToast(response.message || 'Đã thêm sản phẩm vào giỏ hàng!', false);
+                        if (response.cartCount !== undefined) {
+                            updateCartCount(response.cartCount);
+                        }
+                        setTimeout(function() {
+                            location.reload();
+                        }, 1500);
+                    } else {
+                        showToast(response ? response.message : 'Không thể thêm sản phẩm vào giỏ hàng.', true);
+                    }
+                },
+                error: function() {
+                    $btn.prop('disabled', false).html(originalHtml);
+                    showToast('Đã xảy ra lỗi khi thêm sản phẩm.', true);
+                }
+            });
+        }
+
+        // Bind click event to all related product buttons
+        jQuery(document).ready(function() {
+            // Use event delegation to handle dynamically added buttons
+            jQuery(document).on('click', '.add-to-cart-related-btn', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                var productId = jQuery(this).data('product-id');
+                if (productId) {
+                    addToCartFromRelated(productId);
+                }
+            });
+
+            // Also bind directly for immediate elements
+            jQuery('.add-to-cart-related-btn').on('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                var productId = jQuery(this).data('product-id');
+                if (productId) {
+                    addToCartFromRelated(productId);
+                }
+            });
+        });
+
+        function updateCartCount(count) {
+            var cartBadge = jQuery('#cartCount');
+            if (cartBadge.length > 0) {
+                cartBadge.addClass('animated');
+                setTimeout(function() {
+                    cartBadge.text(count);
+                }, 100);
+                setTimeout(function() {
+                    cartBadge.removeClass('animated');
+                }, 600);
+            }
+        }
+
+        $(document).ready(function() {
+            updateTotals();
+        });
+    </script>
+}

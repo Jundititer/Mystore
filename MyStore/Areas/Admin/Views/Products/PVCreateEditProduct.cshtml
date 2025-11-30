@@ -1,0 +1,188 @@
+@model MyStore.Models.Product
+
+@* Category *@
+<div class="form-group">
+    @Html.LabelFor(model => model.CategoryID, "Category", htmlAttributes: new { @class = "control-label col-md-2" })
+    <div class="col-md-10">
+        @Html.DropDownList("CategoryID", null, htmlAttributes: new { @class = "form-control" })
+        @Html.ValidationMessageFor(model => model.CategoryID, "", new { @class = "text-danger" })
+    </div>
+</div>
+
+@* Product Name *@
+<div class="form-group">
+    @Html.LabelFor(model => model.ProductName, htmlAttributes: new { @class = "control-label col-md-2" })
+    <div class="col-md-10">
+        @Html.EditorFor(model => model.ProductName, new { htmlAttributes = new { @class = "form-control" } })
+        @Html.ValidationMessageFor(model => model.ProductName, "", new { @class = "text-danger" })
+    </div>
+</div>
+
+@* Price *@
+<div class="form-group">
+    @Html.LabelFor(model => model.ProductPrice, htmlAttributes: new { @class = "control-label col-md-2" })
+    <div class="col-md-10">
+        <input type="text" id="PriceDisplay" class="form-control" value="" onblur="formatPrice(this)" onkeyup="updateHiddenPrice()" />
+        @Html.HiddenFor(model => model.ProductPrice, new { id = "ProductPrice" })
+        @Html.ValidationMessageFor(model => model.ProductPrice, "", new { @class = "text-danger" })
+        <!-- <small class="text-muted">Enter price (e.g., 1.111.111 or 1.111.111,50)</small> -->
+    </div>
+</div>
+
+@* Image *@
+<div class="form-group">
+    @Html.LabelFor(model => model.ProductImage, "Product Image", htmlAttributes: new { @class = "control-label col-md-2" })
+    <div class="col-md-10">
+        @* Display current image (for Edit mode) *@
+        @if (Model != null)
+        {
+            <div style="margin-bottom: 15px;">
+                <strong>Current Image:</strong>
+                <br />
+                @{
+                    string imageUrl = "";
+                    if (!string.IsNullOrEmpty(Model.ProductImage))
+                    {
+                        imageUrl = Model.ProductImage;
+                        if (imageUrl.StartsWith("~/"))
+                        {
+                            imageUrl = Url.Content(imageUrl);
+                        }
+                    }
+                    else
+                    {
+                        imageUrl = Url.Content("~/Content/Images/Products/default.png");
+                    }
+                }
+                <img src="@imageUrl" alt="Current Image" id="currentImage" style="max-width: 200px; max-height: 200px; border: 1px solid #ddd; padding: 5px; margin-top: 5px;" />
+            </div>
+        }
+        @* File upload input *@
+        <input type="file" name="imageFile" id="imageFile" class="form-control" accept="image/*" onchange="previewImage(this)" />
+        <small class="text-muted">Upload an image file (JPG, PNG, GIF, BMP, WEBP) - Max 10MB</small>
+        <div id="imagePreview" style="margin-top: 10px; display: none;">
+            <strong>Preview:</strong>
+            <br />
+            <img id="previewImg" src="" alt="Preview" style="max-width: 200px; max-height: 200px; border: 1px solid #ddd; padding: 5px; margin-top: 5px;" />
+        </div>
+        @* Hidden field to store ProductImage path (will be set by controller) *@
+        @Html.HiddenFor(model => model.ProductImage)
+        @Html.ValidationMessageFor(model => model.ProductImage, "", new { @class = "text-danger" })
+    </div>
+</div>
+
+@* Description *@
+<div class="form-group">
+    @Html.LabelFor(model => model.ProductDescription, htmlAttributes: new { @class = "control-label col-md-2" })
+    <div class="col-md-10">
+        @Html.TextAreaFor(model => model.ProductDescription, new { @class = "form-control", @rows = "4" })
+        @Html.ValidationMessageFor(model => model.ProductDescription, "", new { @class = "text-danger" })
+    </div>
+</div>
+
+@* Submit and Back buttons *@
+<div class="form-group">
+    <div class="col-md-offset-2 col-md-10">
+        <input type="submit" value="Save" class="btn btn-primary" />
+        @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-primary btn-sm" })
+    </div>
+</div>
+
+<script type="text/javascript">
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById('previewImg').src = e.target.result;
+                document.getElementById('imagePreview').style.display = 'block';
+                // Hide current image if exists (when editing)
+                var currentImage = document.getElementById('currentImage');
+                if (currentImage) {
+                    currentImage.style.display = 'none';
+                }
+            };
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            document.getElementById('imagePreview').style.display = 'none';
+            // Show current image again if file is cleared (when editing)
+            var currentImage = document.getElementById('currentImage');
+            if (currentImage) {
+                currentImage.style.display = 'block';
+            }
+        }
+    }
+
+    function updateHiddenPrice() {
+        var displayInput = document.getElementById('PriceDisplay');
+        var hiddenField = document.getElementById('ProductPrice');
+        if (displayInput && hiddenField) {
+            var value = displayInput.value;
+            // Remove thousand separators (dots) and replace comma with dot for decimal
+            var parseValue = value.replace(/\./g, '').replace(',', '.');
+            var numValue = parseFloat(parseValue);
+            if (isNaN(numValue) || numValue < 0) {
+                numValue = 0;
+            }
+            hiddenField.value = numValue.toString();
+        }
+    }
+
+    function formatPrice(input) {
+        var value = input.value;
+        // Remove all non-digit characters except comma and dot
+        value = value.replace(/[^\d,.-]/g, '');
+        
+        // Replace dots (thousand separators) and comma (decimal) for parsing
+        var parseValue = value.replace(/\./g, '').replace(',', '.');
+        
+        // Parse to number
+        var numValue = parseFloat(parseValue);
+        if (isNaN(numValue) || numValue < 0) {
+            numValue = 0;
+        }
+        
+        // Format: if integer, no decimals; otherwise show decimals but remove trailing zeros
+        var formattedValue;
+        if (numValue % 1 === 0) {
+            // Integer, format with thousand separators (dots), no decimals
+            formattedValue = numValue.toLocaleString('vi-VN', { maximumFractionDigits: 0 });
+        } else {
+            // Has decimals, format with up to 2 decimals, remove trailing zeros
+            formattedValue = numValue.toLocaleString('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+            // Remove trailing zeros and trailing comma if needed
+            formattedValue = formattedValue.replace(/0+$/, '').replace(/,$/, '');
+        }
+        
+        // Update display
+        input.value = formattedValue;
+        
+        // Update hidden field with numeric value (dot as decimal separator for server)
+        var hiddenField = document.getElementById('ProductPrice');
+        if (hiddenField) {
+            hiddenField.value = numValue.toString();
+        }
+    }
+
+    // Format price on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        var displayInput = document.getElementById('PriceDisplay');
+        var hiddenField = document.getElementById('ProductPrice');
+        if (displayInput && hiddenField && hiddenField.value) {
+            // If hidden field has value, format it for display
+            var numValue = parseFloat(hiddenField.value);
+            if (!isNaN(numValue) && numValue > 0) {
+                if (numValue % 1 === 0) {
+                    // Integer, no decimals
+                    displayInput.value = numValue.toLocaleString('vi-VN', { maximumFractionDigits: 0 });
+                } else {
+                    // Has decimals, format and remove trailing zeros
+                    var formatted = numValue.toLocaleString('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+                    // Remove trailing zeros after comma
+                    formatted = formatted.replace(/,?0+$/, '');
+                    displayInput.value = formatted;
+                }
+            }
+        }
+    });
+</script>
+

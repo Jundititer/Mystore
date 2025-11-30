@@ -1,0 +1,93 @@
+@model IEnumerable<MyStore.Models.Product>
+
+@if (Model != null && Model.Any())
+{
+    <table class="table table-bordered table-striped">
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.First().ProductName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.First().Category.CategoryName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.First().ProductPrice)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.First().ProductImage)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.First().ProductDescription)
+            </th>
+            <th>Actions</th>
+        </tr>
+
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.ProductName)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Category.CategoryName)
+                </td>
+                <td>
+                    @{
+                        decimal price = item.ProductPrice;
+                        string priceDisplay = "";
+                        if (price % 1 == 0)
+                        {
+                            priceDisplay = ((long)price).ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                        }
+                        else
+                        {
+                            priceDisplay = price.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+                            priceDisplay = priceDisplay.TrimEnd('0').TrimEnd(',');
+                        }
+                    }
+                    @priceDisplay
+                </td>
+                <td>
+                    @{
+                        string imageUrl = "";
+                        if (!string.IsNullOrEmpty(item.ProductImage))
+                        {
+                            imageUrl = item.ProductImage;
+                            if (imageUrl.StartsWith("~/"))
+                            {
+                                imageUrl = Url.Content(imageUrl);
+                            }
+                        }
+                        else
+                        {
+                            imageUrl = Url.Content("~/Content/Images/Products/default.png");
+                        }
+                    }
+                    <img src="@imageUrl" alt="@item.ProductName" style="max-width: 80px; max-height: 80px;" />
+                </td>
+                <td>
+                    @{
+                        string description = item.ProductDescription;
+                        if (!string.IsNullOrEmpty(description) && description.Length > 50)
+                        {
+                            description = description.Substring(0, 50) + "...";
+                        }
+                    }
+                    @description
+                </td>
+                <td>
+                    @Html.ActionLink("Details", "Details", new { id = item.ProductID }, new { @class = "btn btn-info btn-sm" })
+                    @Html.ActionLink("Edit", "Edit", new { id = item.ProductID }, new { @class = "btn btn-warning btn-sm" })
+                    @Html.ActionLink("Delete", "Delete", new { id = item.ProductID }, new { @class = "btn btn-danger btn-sm" })
+                </td>
+            </tr>
+        }
+    </table>
+}
+else
+{
+    <div class="alert alert-info">
+        <strong>No products found.</strong> Please try different search criteria.
+    </div>
+}
+
